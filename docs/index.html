@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ActAlign Project Page</title>
+<meta name="description" content="ActAlign: Action-Aware Representation Alignment for Generalizable Vision-Language-Action Models. Real-robot rollouts, method, and results.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* ------------------------------------------------------------------
+   ActAlign project page. One file: markup, styles, script.
+   Colors mean what they mean in the paper's figures:
+   green = ActAlign, slate = baseline, red = failure / gap,
+   orange / blue / light green = the three action patterns.
+   ------------------------------------------------------------------ */
+@font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-var.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/plex-sans-var.woff2") format("woff2"); font-weight: 100 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/plex-sans-var-italic.woff2") format("woff2"); font-weight: 100 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/plex-mono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/plex-mono-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+:root {
+  /* Layout idea: a left rail of section labels beside one reading column;
+     a hairline "alignment guide" runs down the rail edge, ticked at each section. */
+  color-scheme: light;
+  --paper: #ffffff;
+  --band: #f3f5f1;
+  --ink: #14181c;
+  --ink-2: #414b55;
+  --ink-3: #68737d;
+  --line: #dce1db;
+  --ours: #2f7d24;
+  --ours-wash: #e8f3e3;
+  --base: #5b6470;
+  --fail: #c23b2a;
+  --fail-wash: #fbe9e6;
+  --a-down: #ef8a2b;
+  --a-left: #5b9bd5;
+  --a-right: #7cc35a;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --rail: 200px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --page: 1180px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--body); }
+img, video, svg { max-width: 100%; }
+img, video { display: block; height: auto; }
+a { color: inherit; text-decoration-color: var(--ours); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+a:hover { color: var(--ours); }
+:focus-visible { outline: 2px solid var(--ours); outline-offset: 3px; border-radius: 3px; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, h4 { text-wrap: balance; margin: 0; }
+p { margin: 0; }
+.wrap { max-width: var(--page); margin-inline: auto; padding-inline: var(--gutter); }
+.mono { font-family: var(--mono); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -48px; background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 4px; z-index: 50; }
+.skip:focus { top: 12px; color: #fff; }
+
+/* ---------- top bar ---------- */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 24px; min-height: 52px; }
+.brand { font: 800 17px/1 var(--display); font-stretch: 118%; letter-spacing: -0.01em; text-decoration: none; }
+.brand b { color: var(--ours); font-weight: inherit; }
+.top nav { margin-left: auto; display: flex; gap: clamp(12px, 2.2vw, 26px); overflow-x: auto; scrollbar-width: none; }
+.top nav::-webkit-scrollbar { display: none; }
+.top nav a { font: 500 14px/1 var(--body); color: var(--ink-2); text-decoration: none; white-space: nowrap; padding: 8px 0; }
+.top nav a:hover { color: var(--ours); }
+
+/* ---------- hero ---------- */
+.hero { padding: clamp(36px, 7vw, 84px) 0 clamp(28px, 4vw, 48px); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.status { display: inline-flex; align-items: center; gap: 8px; font: 500 12.5px/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ours); }
+.wordmark { position: relative; display: grid; justify-items: start; width: max-content; max-width: 100%; margin-top: 20px; font: 800 clamp(58px, 8.6vw, 112px)/0.88 var(--display); font-stretch: 122%; letter-spacing: -0.035em; padding-bottom: 0.06em; }
+.wordmark .align { color: var(--ours); }
+/* the alignment guide both words snap to */
+.wordmark::before { content: ""; position: absolute; left: -0.1em; top: -0.08em; bottom: -0.04em; width: 1px; background: var(--ink); opacity: 0.28; transform-origin: center top; }
+.subtitle { margin-top: 20px; font: 600 clamp(19px, 2.1vw, 25px)/1.25 var(--display); font-stretch: 100%; letter-spacing: -0.01em; max-width: 24em; }
+.authors { margin-top: 18px; color: var(--ink-2); font-size: 16px; }
+.authors .aff { display: block; margin-top: 4px; color: var(--ink-3); font-size: 14.5px; }
+.authors { text-wrap: balance; max-width: 34em; }
+.authors sup { font-size: 0.68em; line-height: 0; margin-left: 1px; }
+.lede { margin-top: 22px; max-width: 34em; font-size: 18.5px; line-height: 1.55; color: var(--ink-2); }
+.lede strong { color: var(--ink); font-weight: 600; }
+.actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 6px; border: 1.5px solid var(--ink); background: var(--paper); font: 600 15px/1 var(--body); text-decoration: none; cursor: pointer; }
+.btn:hover { border-color: var(--ours); color: var(--ours); }
+.btn.primary { background: var(--ink); color: #fff; }
+.btn.primary:hover { background: var(--ours); border-color: var(--ours); color: #fff; }
+.btn.pending { border-style: dashed; border-color: var(--line); color: var(--ink-3); cursor: default; }
+.btn.pending:hover { border-color: var(--line); color: var(--ink-3); }
+.btn small { font: 400 12px/1 var(--mono); color: var(--ink-3); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark .act { animation: settle 0.9s cubic-bezier(.2,.9,.2,1) 0.25s both; }
+  .wordmark::before { animation: rule 0.6s ease-out both; }
+  @keyframes settle { from { transform: translateX(0.46em); } to { transform: none; } }
+  @keyframes rule { from { transform: scaleY(0); } to { transform: none; } }
+}
+
+/* ---------- hero schematic: objects stay apart, actions sort themselves ---------- */
+.rep-card { border: 1px solid var(--line); border-radius: 10px; background: var(--paper); padding: 18px 18px 14px; }
+.rep-card h2 { font: 700 clamp(18px, 1.8vw, 21px)/1.25 var(--display); font-stretch: 104%; letter-spacing: -0.01em; }
+.seg { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 8px; background: var(--band); }
+.seg button { border: 0; background: transparent; border-radius: 5px; padding: 9px 6px; font: 500 14px/1.2 var(--body); color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
+.seg button[data-s="3"][aria-pressed="true"] { color: var(--ours); }
+.rep-say { margin-top: 10px; min-height: 2.9em; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.rep-svg { display: block; width: 100%; height: auto; }
+.rep-svg text { font: 500 12px var(--mono); fill: var(--ink-2); }
+.rep-svg .pt { transform: translate(calc(var(--x3) * 1px), calc(var(--y3) * 1px)); }
+.rep-svg[data-s="1"] .pt { transform: translate(calc(var(--x1) * 1px), calc(var(--y1) * 1px)); }
+.rep-svg[data-s="2"] .pt { transform: translate(calc(var(--x2) * 1px), calc(var(--y2) * 1px)); }
+.rep-svg .band { opacity: 1; }
+.rep-svg[data-s="1"] .band, .rep-svg[data-s="2"] .band { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .rep-svg .pt { transition: transform 1.1s cubic-bezier(.65,.02,.2,1); transition-delay: calc(var(--i) * 12ms); }
+  .rep-svg .band { transition: opacity 0.6s ease 0.5s; }
+  .rep-svg[data-s="1"] .band, .rep-svg[data-s="2"] .band { transition: opacity 0.25s ease; }
+}
+.rep-legend { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 16px; font: 400 12.5px/1.4 var(--mono); color: var(--ink-2); }
+.rep-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.rep-legend svg { width: 12px; height: 12px; flex: none; }
+.rep-legend i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.rep-note { margin-top: 8px; font-size: 13px; color: var(--ink-3); }
+.plane-note { font-size: 14.5px; line-height: 1.5; color: var(--ink-3); }
+
+/* ---------- headline numbers ---------- */
+.stats { border-block: 1px solid var(--line); background: var(--band); }
+.stats .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stat { padding: 22px 20px 20px 0; }
+.stat + .stat { padding-left: 20px; border-left: 1px solid var(--line); }
+.stat .k { font: 500 12px/1.3 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-3); }
+.stat .v { margin-top: 8px; font: 700 clamp(30px, 3.6vw, 44px)/1 var(--display); letter-spacing: -0.02em; }
+.stat .v small { font: 500 0.42em/1 var(--mono); color: var(--ink-3); letter-spacing: 0; margin-left: 4px; }
+.stat .d { margin-top: 8px; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.stat .d b { color: var(--ours); font-weight: 600; }
+
+/* ---------- sections ---------- */
+.sec { padding: clamp(44px, 7vw, 88px) 0 0; }
+.sec:last-of-type { padding-bottom: clamp(44px, 7vw, 88px); }
+.sec .wrap { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); column-gap: clamp(20px, 3.4vw, 44px); }
+.rail h2 { font: 800 clamp(22px, 2.2vw, 27px)/1.08 var(--display); font-stretch: 112%; letter-spacing: -0.02em; }
+.rail p { margin-top: 10px; font-size: 14.5px; line-height: 1.45; color: var(--ink-3); }
+.rail .inner { position: sticky; top: 76px; }
+.col { position: relative; border-left: 1px solid var(--line); padding-left: clamp(20px, 3.4vw, 44px); padding-bottom: 8px; min-width: 0; display: grid; gap: 28px; align-content: start; }
+.col::before { content: ""; position: absolute; left: -6px; top: 13px; width: 11px; height: 1.5px; background: var(--ours); }
+.col > * { min-width: 0; }
+.prose { max-width: 66ch; display: grid; gap: 14px; }
+.prose p { color: var(--ink-2); }
+.prose strong { color: var(--ink); font-weight: 600; }
+h3 { font: 700 20px/1.25 var(--display); font-stretch: 104%; letter-spacing: -0.01em; }
+h4 { font: 600 15px/1.3 var(--body); }
+
+/* ---------- figures ---------- */
+.fig { margin: 0; display: grid; gap: 10px; }
+.fig .frame { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: clamp(8px, 1.6vw, 18px); position: relative; }
+.fig .frame img { width: 100%; }
+.fig figcaption { max-width: 78ch; font-size: 14.5px; line-height: 1.5; color: var(--ink-3); }
+.fig figcaption b { color: var(--ink-2); font-weight: 600; }
+.zoom { position: absolute; right: 10px; top: 10px; border: 1px solid var(--line); background: var(--paper); border-radius: 5px; padding: 6px 9px; font: 500 12px/1 var(--mono); color: var(--ink-2); cursor: zoom-in; }
+.zoom:hover { border-color: var(--ours); color: var(--ours); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
+.split.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ---------- method steps ---------- */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.step { padding: 20px 20px 22px; display: grid; gap: 8px; align-content: start; }
+.step + .step { border-left: 1px solid var(--line); }
+.step .n { font: 500 12px/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ours); }
+.step p { font-size: 15.5px; line-height: 1.5; color: var(--ink-2); }
+.eq { display: grid; gap: 10px; padding: 18px 20px; border-radius: 8px; background: var(--band); font: 400 16px/1.5 var(--body); overflow-x: auto; }
+.eq .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.eq math { font-size: 19px; font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Times New Roman", serif; }
+.eq .why { font-size: 14.5px; color: var(--ink-3); }
+
+/* ---------- tables ---------- */
+.tscroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table.t { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.t caption { caption-side: bottom; text-align: left; padding: 10px 14px 12px; font-size: 13.5px; line-height: 1.45; color: var(--ink-3); border-top: 1px solid var(--line); }
+.t th, .t td { padding: 7px 12px; text-align: right; white-space: nowrap; }
+.t th:first-child, .t td:first-child { text-align: left; position: sticky; left: 0; background: var(--paper); }
+.t thead th { font: 500 12px/1.2 var(--mono); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1.5px solid var(--ink); padding-block: 10px; background: var(--paper); }
+.t tbody tr + tr td, .t tbody tr + tr th { border-top: 1px solid #eef1ed; }
+.t tbody th { font-weight: 400; color: var(--ink-2); }
+.t tr.grp td { text-align: left; font: 500 12px/1.2 var(--mono); letter-spacing: 0.02em; color: var(--ink-3); background: var(--band); padding-block: 7px; position: static; }
+.t tr.sep td, .t tr.sep th { border-top: 1.5px solid var(--base); }
+.t tr.ours td, .t tr.ours th { background: var(--ours-wash); color: var(--ink); }
+.t tr.ours th { font-weight: 600; }
+.t tr.ours th::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ours); margin-right: 8px; }
+.t .r1 { font-weight: 700; color: var(--ink); }
+.t .r2 { text-decoration: underline; text-underline-offset: 3px; }
+.t .r3 { text-decoration: underline double; text-underline-offset: 3px; }
+.t .dl { font: 400 12px/1 var(--mono); margin-left: 6px; }
+.t .dl.up { color: var(--ours); }
+.t .dl.dn { color: var(--fail); }
+.t.center th:not(:first-child), .t.center td:not(:first-child) { text-align: center; }
+.t.tight th, .t.tight td { padding-inline: 8px; }
+.t.tight thead th { text-transform: none; letter-spacing: 0; }
+.key { font-size: 13.5px; color: var(--ink-3); }
+.key .r1 { font-weight: 700; color: var(--ink-2); }
+.key .r2 { text-decoration: underline; text-underline-offset: 3px; }
+.key .r3 { text-decoration: underline double; text-underline-offset: 3px; }
+.yes, .no { display: inline-block; width: 15px; height: 15px; vertical-align: -2px; }
+
+/* ---------- benchmark tabs ---------- */
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.tabs button { flex: none; border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 9px 15px; font: 500 14px/1 var(--body); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.tabs button:hover { border-color: var(--ink-3); }
+.tabs button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.panel { display: grid; gap: 22px; }
+.panel[hidden] { display: none; }
+.panel-head { display: grid; gap: 8px; max-width: 70ch; }
+.panel-head p { color: var(--ink-2); font-size: 16px; }
+.panel-head .big { font: 700 clamp(26px, 3vw, 36px)/1.05 var(--display); letter-spacing: -0.02em; color: var(--ink); }
+.panel-head .big small { font: 500 13px/1.3 var(--mono); color: var(--ink-3); letter-spacing: 0; margin-left: 8px; }
+
+/* ---------- dumbbell chart ---------- */
+.chart { border: 1px solid var(--line); border-radius: 8px; padding: 16px 16px 10px; position: relative; }
+.chart h4 { font: 600 15px/1.3 var(--body); }
+.chart .legend { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13.5px; color: var(--ink-2); }
+.chart .legend span { display: inline-flex; align-items: center; gap: 7px; }
+.chart .legend svg { width: 14px; height: 14px; }
+.chart svg.plot { display: block; width: 100%; height: auto; margin-top: 6px; overflow: visible; }
+.plot text { font-family: var(--body); fill: var(--ink-2); }
+.plot .tick { font: 400 11.5px var(--mono); fill: var(--ink-3); }
+.plot .grp { font: 500 10.5px var(--mono); letter-spacing: 0.04em; fill: var(--ink-3); text-transform: uppercase; }
+.plot .lab { font-size: 13.5px; }
+.plot .lab.em { font-weight: 600; fill: var(--ink); }
+.plot .delta { font: 500 12.5px var(--mono); fill: var(--ink); }
+.plot .row .hit { fill: transparent; }
+.plot .row:hover .hit, .plot .row:focus .hit { fill: var(--band); }
+.plot .row:focus { outline: none; }
+.tip { position: absolute; z-index: 5; pointer-events: none; min-width: 170px; padding: 9px 11px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.45; box-shadow: 0 6px 20px rgb(20 24 28 / 0.18); }
+.tip[hidden] { display: none; }
+.tip .tt { font: 500 11px/1.2 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.7; margin-bottom: 5px; }
+.tip .tr { display: flex; align-items: center; gap: 8px; }
+.tip .tr i { width: 12px; height: 2px; flex: none; background: currentColor; }
+.tip .tr b { font: 500 13px var(--mono); margin-left: auto; padding-left: 14px; }
+
+/* ---------- rollouts ---------- */
+.setup { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 8px; }
+.setup div { padding: 14px 16px; }
+.setup div + div { border-left: 1px solid var(--line); }
+.setup dt { font: 500 11.5px/1.3 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+.setup dd { margin: 6px 0 0; font-size: 15px; line-height: 1.35; color: var(--ink); }
+dl.setup { margin: 0; }
+.ro-set { display: grid; gap: 18px; min-width: 0; }
+.ro-set + .ro-set { padding-top: 28px; border-top: 1px solid var(--line); }
+.ro-set > * { min-width: 0; }
+.ro-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.ro-meta { font: 400 12.5px/1.4 var(--mono); color: var(--ink-3); }
+.ro { display: grid; gap: 16px; }
+.ro[hidden] { display: none; }
+.ro-head { display: grid; gap: 6px; }
+.ro-instr { font: 500 clamp(16px, 1.7vw, 19px)/1.35 var(--mono); color: var(--ink); }
+.ro-instr::before { content: "\201C"; } .ro-instr::after { content: "\201D"; }
+.ro-shift { font-size: 15.5px; color: var(--ink-2); max-width: 74ch; }
+.ro-shift b { font-weight: 600; color: var(--ink); }
+.ro-grid { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 12px; }
+.clip { margin: 0; display: grid; gap: 8px; align-content: start; }
+.clip .v { position: relative; border-radius: 6px; overflow: hidden; background: #0f1215; aspect-ratio: 16 / 9; }
+.clip video { width: 100%; height: 100%; object-fit: cover; }
+.clip.ours .v { box-shadow: 0 0 0 2px var(--ours); }
+.clip figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14.5px; }
+.clip .who { font-weight: 600; }
+.clip.ours .who { color: var(--ours); }
+.clip .sub { color: var(--ink-3); font-size: 13.5px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 6px; border-radius: 999px; font: 500 12px/1.2 var(--mono); }
+.chip svg { width: 12px; height: 12px; }
+.chip.pass { background: var(--ours-wash); color: #1f5a17; }
+.chip.fail { background: var(--fail-wash); color: #8f2a1d; }
+.ro-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ro-ctl button { border: 1px solid var(--line); background: var(--paper); border-radius: 6px; min-height: 36px; padding: 0 12px; font: 500 13.5px/1 var(--body); cursor: pointer; }
+.ro-ctl button:hover { border-color: var(--ink-3); }
+.ro-ctl button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.ro-ctl .sp { margin-left: auto; display: inline-flex; gap: 4px; align-items: center; font: 400 12.5px var(--mono); color: var(--ink-3); }
+.ro-ctl .sp button { min-height: 30px; padding: 0 9px; font: 500 12.5px/1 var(--mono); }
+.ro-note { font-size: 14.5px; color: var(--ink-3); max-width: 78ch; }
+
+/* ---------- cite ---------- */
+.bib { position: relative; }
+.bib pre { margin: 0; padding: 18px 20px; border-radius: 8px; background: var(--ink); color: #e9ede8; font: 400 13.5px/1.6 var(--mono); overflow-x: auto; }
+.bib button { position: absolute; right: 10px; top: 10px; border: 1px solid rgb(255 255 255 / 0.25); background: transparent; color: #fff; border-radius: 5px; padding: 7px 10px; font: 500 12px/1 var(--mono); cursor: pointer; }
+.bib button:hover { border-color: #fff; }
+footer { border-top: 1px solid var(--line); padding: 26px 0 40px; font-size: 14px; color: var(--ink-3); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+/* ---------- lightbox ---------- */
+dialog.lb { border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: 100vw; height: 100dvh; }
+dialog.lb::backdrop { background: rgb(20 24 28 / 0.82); }
+.lb .sheet { width: 100%; height: 100%; overflow: auto; display: grid; place-items: center; padding: 48px 16px 16px; cursor: zoom-out; }
+.lb img { background: #fff; border-radius: 6px; padding: 12px; width: min(1700px, 100%); max-width: none; }
+.lb .x { position: fixed; right: 14px; top: 10px; border: 0; background: #fff; border-radius: 5px; padding: 8px 12px; font: 500 13px/1 var(--mono); cursor: pointer; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 940px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); }
+  .sec .wrap { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+  .rail .inner { position: static; }
+  .col { border-left: 0; padding-left: 0; }
+  .col::before { display: none; }
+  .rail { border-top: 1.5px solid var(--ink); padding-top: 14px; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .step + .step { border-left: 0; border-top: 1px solid var(--line); }
+  .split, .two { grid-template-columns: minmax(0, 1fr); }
+  .stats .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .setup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .setup div:nth-child(3) { border-left: 0; }
+  .setup div:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 620px) {
+  body { font-size: 16px; }
+  .ro-grid { grid-template-columns: repeat(min(var(--n, 3), 2), minmax(0, 1fr)); }
+  .top nav a:nth-child(n+5) { display: none; }
+}
+@media (max-width: 420px) {
+  .stats .wrap { grid-template-columns: minmax(0, 1fr); }
+  .stat + .stat { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+  .ro-grid { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#rollouts">Skip to real-robot videos</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">Act<b>Align</b></a>
+    <nav aria-label="Sections">
+      <a href="#rollouts">Real robot</a>
+      <a href="#gap">The gap</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#analysis">Analysis</a>
+      <a href="#cite">Cite</a>
+      <a href="https://arxiv.org/abs/2612.21677">Paper</a>
+      <a href="https://github.com/Lydia-yang/ActAlign">Code</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============================== HERO ============================== -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="status">Preprint</p>
+      <h1>
+        <span class="visually-hidden">ActAlign: </span>
+        <span class="wordmark" aria-hidden="true"><span class="act">Act</span><span class="align">Align</span></span>
+        <span class="subtitle" style="display:block">Action-Aware Representation Alignment for Generalizable Vision-Language-Action Models</span>
+      </h1>
+      <p class="authors">Yiyuan&nbsp;Yang<sup>1</sup>, Guodong&nbsp;Long<sup>1</sup>, Xiangpeng&nbsp;Yang<sup>1</sup>, Dikai&nbsp;Liu<sup>1</sup>, Qinghua&nbsp;Lu<sup>2</sup>, Jing&nbsp;Jiang<sup>1</sup>
+        <span class="aff"><sup>1</sup>University of Technology Sydney &nbsp; <sup>2</sup>CSIRO</span></p>
+      <p class="lede">A vision-language model&rsquo;s features separate <strong>objects</strong> but mix <strong>actions</strong>, and standard VLA fine-tuning only partly fixes that. ActAlign keeps the object structure and adds the action structure: during fine-tuning, the VLM&rsquo;s own tokens are trained to reconstruct the demonstrated action trajectory, through the same decoder the diffusion action head uses. No extra data, no extra labels, nothing added at inference.</p>
+      <div class="actions">
+        <a class="btn primary" href="#rollouts">Watch real-robot rollouts</a>
+        <a class="btn" href="https://arxiv.org/abs/2612.21677">Paper <small>arXiv</small></a>
+        <a class="btn" href="https://github.com/Lydia-yang/ActAlign">Code</a>
+      </div>
+    </div>
+
+    <div class="rep-card">
+      <h2>Objects stay separable. Actions become separable.</h2>
+      <div class="seg" role="group" aria-label="Whose representation to show">
+        <button type="button" data-s="1" aria-pressed="false">Qwen3-VL</button>
+        <button type="button" data-s="2" aria-pressed="false">QwenGR00T</button>
+        <button type="button" data-s="3" aria-pressed="true">ActAlign</button>
+      </div>
+      <p class="rep-say" aria-live="polite">Objects are still apart, and each action now lines up across objects.</p>
+<svg class="rep-svg" data-s="3" viewBox="0 0 470 292" role="img" aria-label="Thirty-six samples of three objects and three actions, shown for three models. The three objects form separate columns in every case. In Qwen3-VL the actions are mixed inside each column, in QwenGR00T they are partly grouped, and in ActAlign each action forms its own row across all three objects.">
+<g class="band"><rect x="10" y="51" width="356" height="62" rx="31" fill="var(--a-right)" fill-opacity="0.16"/><text x="376" y="86">move right</text></g>
+<g class="band"><rect x="10" y="125" width="356" height="62" rx="31" fill="var(--a-down)" fill-opacity="0.16"/><text x="376" y="160">move down</text></g>
+<g class="band"><rect x="10" y="199" width="356" height="62" rx="31" fill="var(--a-left)" fill-opacity="0.16"/><text x="376" y="234">move left</text></g>
+<rect x="24" y="36" width="96" height="240" rx="48" fill="none" stroke="#c9d0c8" stroke-width="1.2"/><text x="72" y="26" text-anchor="middle">butter</text>
+<rect x="144" y="36" width="96" height="240" rx="48" fill="none" stroke="#c9d0c8" stroke-width="1.2"/><text x="192" y="26" text-anchor="middle">milk</text>
+<rect x="264" y="36" width="96" height="240" rx="48" fill="none" stroke="#c9d0c8" stroke-width="1.2"/><text x="312" y="26" text-anchor="middle">salad dressing</text>
+<g class="pt" style="--x1:328.0;--y1:171.5;--x2:317.2;--y2:163.9;--x3:299.8;--y3:163.6;--i:0"><rect x="-6.3" y="-6.3" width="12.6" height="12.6" rx="1" fill="var(--a-down)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:178.0;--y1:93.7;--x2:185.3;--y2:97.4;--x3:202.2;--y3:89.7;--i:1"><path d="M0-7.8 7.8 6.2-7.8 6.2Z" fill="var(--a-right)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:48.7;--y1:62.9;--x2:66.3;--y2:145.7;--x3:85.9;--y3:218.6;--i:2"><path d="M0-8.6 2.5-3 8.4-2.7 3.8 1.2 5.4 7.2 0 3.8-5.4 7.2-3.8 1.2-8.4-2.7-2.5-3Z" fill="var(--a-left)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:310.7;--y1:104.2;--x2:317.7;--y2:133.2;--x3:322.2;--y3:163.7;--i:3"><rect x="-6.3" y="-6.3" width="12.6" height="12.6" rx="1" fill="var(--a-down)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:95.1;--y1:195.9;--x2:78.6;--y2:146.8;--x3:59.5;--y3:89.9;--i:4"><path d="M0-8.6 2.5-3 8.4-2.7 3.8 1.2 5.4 7.2 0 3.8-5.4 7.2-3.8 1.2-8.4-2.7-2.5-3Z" fill="var(--a-right)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:222.6;--y1:229.4;--x2:216.7;--y2:226.4;--x3:203.6;--y3:221.5;--i:5"><path d="M0-7.8 7.8 6.2-7.8 6.2Z" fill="var(--a-left)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:68.8;--y1:167.5;--x2:75.9;--y2:161.8;--x3:84.7;--y3:164.1;--i:6"><path d="M0-8.6 2.5-3 8.4-2.7 3.8 1.2 5.4 7.2 0 3.8-5.4 7.2-3.8 1.2-8.4-2.7-2.5-3Z" fill="var(--a-down)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:44.4;--y1:118.3;--x2:54.7;--y2:167.6;--x3:58.8;--y3:222.4;--i:7"><path d="M0-8.6 2.5-3 8.4-2.7 3.8 1.2 5.4 7.2 0 3.8-5.4 7.2-3.8 1.2-8.4-2.7-2.5-3Z" fill="var(--a-left)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:170.9;--y1:202.0;--x2:176.6;--y2:222.2;--x3:180.6;--y3:239.4;--i:8"><path d="M0-7.8 7.8 6.2-7.8 6.2Z" fill="var(--a-left)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:44.2;--y1:215.5;--x2:61.8;--y2:225.6;--x3:82.8;--y3:241.4;--i:9"><path d="M0-8.6 2.5-3 8.4-2.7 3.8 1.2 5.4 7.2 0 3.8-5.4 7.2-3.8 1.2-8.4-2.7-2.5-3Z" fill="var(--a-left)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:198.9;--y1:131.4;--x2:200.2;--y2:106.2;--x3:204.4;--y3:70.2;--i:10"><path d="M0-7.8 7.8 6.2-7.8 6.2Z" fill="var(--a-right)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:100.8;--y1:149.4;--x2:91.4;--y2:118.5;--x3:82.5;--y3:74.1;--i:11"><path d="M0-8.6 2.5-3 8.4-2.7 3.8 1.2 5.4 7.2 0 3.8-5.4 7.2-3.8 1.2-8.4-2.7-2.5-3Z" fill="var(--a-right)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:69.1;--y1:113.4;--x2:74.3;--y2:108.2;--x3:82.8;--y3:89.9;--i:12"><path d="M0-8.6 2.5-3 8.4-2.7 3.8 1.2 5.4 7.2 0 3.8-5.4 7.2-3.8 1.2-8.4-2.7-2.5-3Z" fill="var(--a-right)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:190.9;--y1:170.3;--x2:201.0;--y2:174.5;--x3:205.2;--y3:167.0;--i:13"><path d="M0-7.8 7.8 6.2-7.8 6.2Z" fill="var(--a-down)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:339.6;--y1:186.7;--x2:323.2;--y2:210.2;--x3:300.6;--y3:220.8;--i:14"><rect x="-6.3" y="-6.3" width="12.6" height="12.6" rx="1" fill="var(--a-left)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:308.0;--y1:221.0;--x2:302.3;--y2:143.0;--x3:301.1;--y3:74.3;--i:15"><rect x="-6.3" y="-6.3" width="12.6" height="12.6" rx="1" fill="var(--a-right)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:283.7;--y1:204.0;--x2:305.3;--y2:221.9;--x3:322.9;--y3:239.2;--i:16"><rect x="-6.3" y="-6.3" width="12.6" height="12.6" rx="1" fill="var(--a-left)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:163.0;--y1:77.3;--x2:167.2;--y2:114.7;--x3:181.0;--y3:148.3;--i:17"><path d="M0-7.8 7.8 6.2-7.8 6.2Z" fill="var(--a-down)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:214.0;--y1:174.5;--x2:198.3;--y2:176.0;--x3:177.9;--y3:166.2;--i:18"><path d="M0-7.8 7.8 6.2-7.8 6.2Z" fill="var(--a-down)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:168.5;--y1:234.4;--x2:184.4;--y2:197.8;--x3:203.9;--y3:147.2;--i:19"><path d="M0-7.8 7.8 6.2-7.8 6.2Z" fill="var(--a-down)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:298.5;--y1:190.2;--x2:308.2;--y2:134.4;--x3:326.4;--y3:91.8;--i:20"><rect x="-6.3" y="-6.3" width="12.6" height="12.6" rx="1" fill="var(--a-right)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:50.6;--y1:158.3;--x2:58.5;--y2:109.3;--x3:59.4;--y3:74.3;--i:21"><path d="M0-8.6 2.5-3 8.4-2.7 3.8 1.2 5.4 7.2 0 3.8-5.4 7.2-3.8 1.2-8.4-2.7-2.5-3Z" fill="var(--a-right)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:197.6;--y1:106.7;--x2:192.5;--y2:169.0;--x3:179.3;--y3:220.9;--i:22"><path d="M0-7.8 7.8 6.2-7.8 6.2Z" fill="var(--a-left)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:104.8;--y1:245.2;--x2:84.6;--y2:199.7;--x3:59.7;--y3:164.5;--i:23"><path d="M0-8.6 2.5-3 8.4-2.7 3.8 1.2 5.4 7.2 0 3.8-5.4 7.2-3.8 1.2-8.4-2.7-2.5-3Z" fill="var(--a-down)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:291.5;--y1:142.7;--x2:296.7;--y2:186.8;--x3:297.6;--y3:239.9;--i:24"><rect x="-6.3" y="-6.3" width="12.6" height="12.6" rx="1" fill="var(--a-left)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:319.8;--y1:236.7;--x2:322.1;--y2:223.1;--x3:324.9;--y3:218.5;--i:25"><rect x="-6.3" y="-6.3" width="12.6" height="12.6" rx="1" fill="var(--a-left)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:85.2;--y1:68.0;--x2:70.7;--y2:100.5;--x3:61.3;--y3:144.1;--i:26"><path d="M0-8.6 2.5-3 8.4-2.7 3.8 1.2 5.4 7.2 0 3.8-5.4 7.2-3.8 1.2-8.4-2.7-2.5-3Z" fill="var(--a-down)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:207.0;--y1:73.2;--x2:190.1;--y2:69.7;--x3:179.7;--y3:69.8;--i:27"><path d="M0-7.8 7.8 6.2-7.8 6.2Z" fill="var(--a-right)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:188.8;--y1:244.2;--x2:200.3;--y2:247.7;--x3:201.9;--y3:240.7;--i:28"><path d="M0-7.8 7.8 6.2-7.8 6.2Z" fill="var(--a-left)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:295.4;--y1:62.2;--x2:300.7;--y2:103.9;--x3:301.9;--y3:143.7;--i:29"><rect x="-6.3" y="-6.3" width="12.6" height="12.6" rx="1" fill="var(--a-down)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:291.8;--y1:92.6;--x2:302.6;--y2:114.9;--x3:323.0;--y3:147.5;--i:30"><rect x="-6.3" y="-6.3" width="12.6" height="12.6" rx="1" fill="var(--a-down)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:280.0;--y1:175.4;--x2:288.5;--y2:138.5;--x3:300.6;--y3:92.0;--i:31"><rect x="-6.3" y="-6.3" width="12.6" height="12.6" rx="1" fill="var(--a-right)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:72.0;--y1:187.2;--x2:73.7;--y2:168.2;--x3:81.8;--y3:147.5;--i:32"><path d="M0-8.6 2.5-3 8.4-2.7 3.8 1.2 5.4 7.2 0 3.8-5.4 7.2-3.8 1.2-8.4-2.7-2.5-3Z" fill="var(--a-down)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:216.9;--y1:95.1;--x2:201.6;--y2:95.1;--x3:182.4;--y3:92.8;--i:33"><path d="M0-7.8 7.8 6.2-7.8 6.2Z" fill="var(--a-right)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:327.5;--y1:134.6;--x2:322.8;--y2:101.5;--x3:323.8;--y3:70.9;--i:34"><rect x="-6.3" y="-6.3" width="12.6" height="12.6" rx="1" fill="var(--a-right)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g class="pt" style="--x1:80.8;--y1:212.3;--x2:75.7;--y2:221.1;--x3:60.7;--y3:238.0;--i:35"><path d="M0-8.6 2.5-3 8.4-2.7 3.8 1.2 5.4 7.2 0 3.8-5.4 7.2-3.8 1.2-8.4-2.7-2.5-3Z" fill="var(--a-left)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>
+</svg>
+      <script>(function(){var s=document.currentScript.previousElementSibling;if(s&&!matchMedia('(prefers-reduced-motion: reduce)').matches)s.dataset.s='1';})();</script>
+      <div class="rep-legend" aria-hidden="true">
+        <span><svg viewBox="-9 -9 18 18"><path d="M0-8 2.4-2.8 8-2.5 3.6 1.1 5.1 6.8 0 3.6-5.1 6.8-3.6 1.1-8-2.5-2.4-2.8Z" fill="#8a949d"/></svg>butter</span>
+        <span><svg viewBox="-9 -9 18 18"><path d="M0-7 7.4 6-7.4 6Z" fill="#8a949d"/></svg>milk</span>
+        <span><svg viewBox="-9 -9 18 18"><rect x="-6" y="-6" width="12" height="12" rx="1" fill="#8a949d"/></svg>salad dressing</span>
+        <span><i style="background:var(--a-right)"></i>move right</span>
+        <span><i style="background:var(--a-down)"></i>move down</span>
+        <span><i style="background:var(--a-left)"></i>move left</span>
+      </div>
+      <p class="rep-note">A schematic of the idea, not measured data. The measured version is the last figure in <a href="#gap">The gap</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= HEADLINE NUMBERS ========================= -->
+<section class="stats" aria-label="Headline results">
+  <div class="wrap">
+    <div class="stat">
+      <p class="k">LIBERO-Plus, out-of-domain avg.</p>
+      <p class="v">78.4<small>%</small></p>
+      <p class="d"><b>+4.3</b> over QwenGR00T, the same architecture without alignment (74.1)</p>
+    </div>
+    <div class="stat">
+      <p class="k">RoboTwin 2.0, Random</p>
+      <p class="v">91.6<small>%</small></p>
+      <p class="d"><b>+4.2</b> over VLAct-GR00T on the same backbone (87.4)</p>
+    </div>
+    <div class="stat">
+      <p class="k">Real UR arm, shifted camera view</p>
+      <p class="v">9<small>/ 10</small></p>
+      <p class="d">QwenGR00T 5/10, &pi;<sub>0.5</sub> 8/10</p>
+    </div>
+    <div class="stat">
+      <p class="k">Cross-object action probe</p>
+      <p class="v">91.4<small>%</small></p>
+      <p class="d">QwenGR00T 85.7, Qwen3-VL 36.8 (near chance)</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ REAL ROBOT ============================ -->
+<section class="sec" id="rollouts">
+  <div class="wrap">
+    <div class="rail"><div class="inner">
+      <h2>Real robot</h2>
+      <p>Train on a few demonstrations, then change what the policy never saw change.</p>
+    </div></div>
+    <div class="col">
+<div class="prose"><p>Two robots, one protocol: train on a small set of demonstrations, then change something that stayed fixed while the data was collected. Each clip is a single trial chosen to show the setting, sped up; the counts beside it and the tables give the results over all trials.</p></div>
+<div class="ro-set" id="ur">
+<div class="ro-title"><h3>UR arm: pick and place</h3><p class="ro-meta">Front-camera recordings, 4× speed</p></div>
+<dl class="setup"><div><dt>Robot</dt><dd>6-DoF UR arm with a parallel gripper</dd></div><div><dt>Cameras</dt><dd>Front and wrist</dd></div><div><dt>Training data</dt><dd>20 demonstrations each for a red cube, a cup and a tape roll</dd></div><div><dt>Training</dt><dd>5K steps from Qwen3-VL, no robot pretraining</dd></div></dl>
+<div class="tabs ro-tabs" role="tablist" aria-label="UR arm: pick and place: evaluation setting">
+<button type="button" role="tab" id="t-ur-object" aria-controls="ur-object" aria-selected="true">Novel object</button>
+<button type="button" role="tab" id="t-ur-init" aria-controls="ur-init" aria-selected="false" tabindex="-1">Robot initial state</button>
+<button type="button" role="tab" id="t-ur-camera" aria-controls="ur-camera" aria-selected="false" tabindex="-1">Camera view</button>
+</div>
+<div class="ro" role="tabpanel" id="ur-object" aria-labelledby="t-ur-object" tabindex="0">
+<div class="ro-head"><p class="ro-instr">pick the white cube and place it into the box</p><p class="ro-shift"><b>What changed:</b> the white cube never appears in training. The red cube the policy was trained on sits right beside it.</p></div>
+<div class="ro-grid" style="--n:2">
+<figure class="clip"><div class="v"><video src="assets/videos/ur-object-pi05.mp4" poster="assets/posters/ur-object-pi05.jpg" muted playsinline controls preload="none" aria-label="pi 0.5, failure: pick the white cube and place it into the box"></video></div><figcaption><span class="who">&pi;<sub>0.5</sub></span><span class="chip fail"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Failure</span><span class="sub">Picks the red cube</span></figcaption></figure>
+<figure class="clip"><div class="v"><video src="assets/videos/ur-object-qwengr00t.mp4" poster="assets/posters/ur-object-qwengr00t.jpg" muted playsinline controls preload="none" aria-label="QwenGR00T, failure: pick the white cube and place it into the box"></video></div><figcaption><span class="who">QwenGR00T</span><span class="chip fail"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Failure</span><span class="sub">Goes for the red cube</span></figcaption></figure>
+<figure class="clip ours"><div class="v"><video src="assets/videos/ur-object-actalign-a.mp4" poster="assets/posters/ur-object-actalign-a.jpg" muted playsinline controls preload="none" aria-label="ActAlign, success: pick the white cube and place it into the box"></video></div><figcaption><span class="who">ActAlign</span><span class="chip pass"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Success</span><span class="sub">White cube in front</span></figcaption></figure>
+<figure class="clip ours"><div class="v"><video src="assets/videos/ur-object-actalign-b.mp4" poster="assets/posters/ur-object-actalign-b.jpg" muted playsinline controls preload="none" aria-label="ActAlign, success: pick the white cube and place it into the box"></video></div><figcaption><span class="who">ActAlign</span><span class="chip pass"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Success</span><span class="sub">Red cube in front</span></figcaption></figure>
+</div>
+<div class="ro-ctl"><button type="button" data-act="play" aria-pressed="false">Play all together</button><button type="button" data-act="restart">Restart</button><span class="sp">playback <button type="button" data-act="speed" data-rate="0.5" aria-pressed="false">0.5&times;</button><button type="button" data-act="speed" data-rate="1" aria-pressed="true">1&times;</button><button type="button" data-act="speed" data-rate="2" aria-pressed="false">2&times;</button></span></div>
+<p class="ro-note">Successes over 10 trials: &pi;<sub>0.5</sub> 7, QwenGR00T 7, ActAlign 8.</p>
+</div>
+<div class="ro" role="tabpanel" id="ur-init" aria-labelledby="t-ur-init" tabindex="0" hidden>
+<div class="ro-head"><p class="ro-instr">pick the red cube and place it into the box</p><p class="ro-shift"><b>What changed:</b> the arm starts from an initial state it was not trained from.</p></div>
+<div class="ro-grid" style="--n:3">
+<figure class="clip"><div class="v"><video src="assets/videos/ur-init-pi05.mp4" poster="assets/posters/ur-init-pi05.jpg" muted playsinline controls preload="none" aria-label="pi 0.5, success: pick the red cube and place it into the box"></video></div><figcaption><span class="who">&pi;<sub>0.5</sub></span><span class="chip pass"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Success</span><span class="sub">Picks and places</span></figcaption></figure>
+<figure class="clip"><div class="v"><video src="assets/videos/ur-init-qwengr00t.mp4" poster="assets/posters/ur-init-qwengr00t.jpg" muted playsinline controls preload="none" aria-label="QwenGR00T, failure: pick the red cube and place it into the box"></video></div><figcaption><span class="who">QwenGR00T</span><span class="chip fail"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Failure</span><span class="sub">Cube stays on the table</span></figcaption></figure>
+<figure class="clip ours"><div class="v"><video src="assets/videos/ur-init-actalign.mp4" poster="assets/posters/ur-init-actalign.jpg" muted playsinline controls preload="none" aria-label="ActAlign, success: pick the red cube and place it into the box"></video></div><figcaption><span class="who">ActAlign</span><span class="chip pass"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Success</span><span class="sub">Picks and places</span></figcaption></figure>
+</div>
+<div class="ro-ctl"><button type="button" data-act="play" aria-pressed="false">Play all together</button><button type="button" data-act="restart">Restart</button><span class="sp">playback <button type="button" data-act="speed" data-rate="0.5" aria-pressed="false">0.5&times;</button><button type="button" data-act="speed" data-rate="1" aria-pressed="true">1&times;</button><button type="button" data-act="speed" data-rate="2" aria-pressed="false">2&times;</button></span></div>
+<p class="ro-note">Successes over 10 trials: &pi;<sub>0.5</sub> 6, QwenGR00T 3, ActAlign 6.</p>
+</div>
+<div class="ro" role="tabpanel" id="ur-camera" aria-labelledby="t-ur-camera" tabindex="0" hidden>
+<div class="ro-head"><p class="ro-instr">pick the red cube and place it into the box</p><p class="ro-shift"><b>What changed:</b> the front camera is moved. The cube now appears on the left of the image but lies on the robot&rsquo;s right.</p></div>
+<div class="ro-grid" style="--n:3">
+<figure class="clip"><div class="v"><video src="assets/videos/ur-camera-pi05.mp4" poster="assets/posters/ur-camera-pi05.jpg" muted playsinline controls preload="none" aria-label="pi 0.5, failure: pick the red cube and place it into the box"></video></div><figcaption><span class="who">&pi;<sub>0.5</sub></span><span class="chip fail"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Failure</span><span class="sub">Grasps, then misses the box</span></figcaption></figure>
+<figure class="clip"><div class="v"><video src="assets/videos/ur-camera-qwengr00t.mp4" poster="assets/posters/ur-camera-qwengr00t.jpg" muted playsinline controls preload="none" aria-label="QwenGR00T, failure: pick the red cube and place it into the box"></video></div><figcaption><span class="who">QwenGR00T</span><span class="chip fail"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Failure</span><span class="sub">Never reaches the cube</span></figcaption></figure>
+<figure class="clip ours"><div class="v"><video src="assets/videos/ur-camera-actalign.mp4" poster="assets/posters/ur-camera-actalign.jpg" muted playsinline controls preload="none" aria-label="ActAlign, success: pick the red cube and place it into the box"></video></div><figcaption><span class="who">ActAlign</span><span class="chip pass"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Success</span><span class="sub">Picks and places</span></figcaption></figure>
+</div>
+<div class="ro-ctl"><button type="button" data-act="play" aria-pressed="false">Play all together</button><button type="button" data-act="restart">Restart</button><span class="sp">playback <button type="button" data-act="speed" data-rate="0.5" aria-pressed="false">0.5&times;</button><button type="button" data-act="speed" data-rate="1" aria-pressed="true">1&times;</button><button type="button" data-act="speed" data-rate="2" aria-pressed="false">2&times;</button></span></div>
+<p class="ro-note">Successes over 10 trials: &pi;<sub>0.5</sub> 8, QwenGR00T 5, ActAlign 9.</p>
+</div>
+<div class="tscroll"><table class="t center">
+<thead><tr>
+<th scope="col">Method</th>
+<th scope="col">Pre-trained</th>
+<th scope="col">In-domain</th>
+<th scope="col">Novel object</th>
+<th scope="col">Robot initial state</th>
+<th scope="col">Camera view</th>
+</tr></thead><tbody>
+<tr><th scope="row">&pi;<sub>0.5</sub></th><td><svg class="yes" viewBox="0 0 16 16" role="img" aria-label="yes"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="#2f7d24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td>30/30</td><td>7/10</td><td><span class="r1">6/10</span></td><td>8/10</td></tr>
+<tr><th scope="row">QwenGR00T</th><td><svg class="no" viewBox="0 0 16 16" role="img" aria-label="no"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="#68737d" stroke-width="2" stroke-linecap="round"/></svg></td><td>26/30</td><td>7/10</td><td>3/10</td><td>5/10</td></tr>
+<tr class="ours"><th scope="row">ActAlign (ours)</th><td><svg class="no" viewBox="0 0 16 16" role="img" aria-label="no"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="#68737d" stroke-width="2" stroke-linecap="round"/></svg></td><td>29/30</td><td><span class="r1">8/10</span></td><td><span class="r1">6/10</span></td><td><span class="r1">9/10</span></td></tr>
+</tbody><caption>UR arm: successful trials. In-domain is 10 trials for each of the three training objects; each out-of-domain setting is 10 trials. &pi;<sub>0.5</sub> is pretrained on large-scale robot data; the other two are not.</caption></table></div>
+</div>
+<div class="ro-set" id="dobot">
+<div class="ro-title"><h3>Dobot Magician: block pushing</h3><p class="ro-meta">Side-camera recordings, bystanders blurred, 8× speed</p></div>
+<dl class="setup"><div><dt>Robot</dt><dd>Four-axis Dobot Magician with a pneumatic gripper</dd></div><div><dt>Cameras</dt><dd>Top view and side view</dd></div><div><dt>Training data</dt><dd>60 demonstrations, 30 pushes in each direction</dd></div><div><dt>Fixed during collection</dt><dd>Camera viewpoints and robot initial state</dd></div></dl>
+<div class="tabs ro-tabs" role="tablist" aria-label="Dobot Magician: block pushing: evaluation setting">
+<button type="button" role="tab" id="t-dobot-indomain" aria-controls="dobot-indomain" aria-selected="true">In-domain</button>
+<button type="button" role="tab" id="t-dobot-camera" aria-controls="dobot-camera" aria-selected="false" tabindex="-1">Camera view</button>
+<button type="button" role="tab" id="t-dobot-init" aria-controls="dobot-init" aria-selected="false" tabindex="-1">Robot initial state</button>
+</div>
+<div class="ro" role="tabpanel" id="dobot-indomain" aria-labelledby="t-dobot-indomain" tabindex="0">
+<div class="ro-head"><p class="ro-instr">push the block</p><p class="ro-shift"><b>Standard setup.</b> Both methods start from a similar scene, and both complete the push.</p></div>
+<div class="ro-grid" style="--n:2">
+<figure class="clip"><div class="v"><video src="assets/videos/dobot-indomain-qwengr00t.mp4" poster="assets/posters/dobot-indomain-qwengr00t.jpg" muted playsinline controls preload="none" aria-label="QwenGR00T, success: push the block"></video></div><figcaption><span class="who">QwenGR00T</span><span class="chip pass"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Success</span></figcaption></figure>
+<figure class="clip ours"><div class="v"><video src="assets/videos/dobot-indomain-actalign.mp4" poster="assets/posters/dobot-indomain-actalign.jpg" muted playsinline controls preload="none" aria-label="ActAlign, success: push the block"></video></div><figcaption><span class="who">ActAlign</span><span class="chip pass"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Success</span></figcaption></figure>
+</div>
+<div class="ro-ctl"><button type="button" data-act="play" aria-pressed="false">Play all together</button><button type="button" data-act="restart">Restart</button><span class="sp">playback <button type="button" data-act="speed" data-rate="0.5" aria-pressed="false">0.5&times;</button><button type="button" data-act="speed" data-rate="1" aria-pressed="true">1&times;</button><button type="button" data-act="speed" data-rate="2" aria-pressed="false">2&times;</button></span></div>
+<p class="ro-note">Successes over 10 trials: QwenGR00T 6, ActAlign 6.</p>
+</div>
+<div class="ro" role="tabpanel" id="dobot-camera" aria-labelledby="t-dobot-camera" tabindex="0" hidden>
+<div class="ro-head"><p class="ro-instr">push the block</p><p class="ro-shift"><b>What changed:</b> the camera viewpoint differs from the one used to collect the demonstrations.</p></div>
+<div class="ro-grid" style="--n:2">
+<figure class="clip"><div class="v"><video src="assets/videos/dobot-camera-qwengr00t.mp4" poster="assets/posters/dobot-camera-qwengr00t.jpg" muted playsinline controls preload="none" aria-label="QwenGR00T, failure: push the block"></video></div><figcaption><span class="who">QwenGR00T</span><span class="chip fail"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Failure</span></figcaption></figure>
+<figure class="clip ours"><div class="v"><video src="assets/videos/dobot-camera-actalign.mp4" poster="assets/posters/dobot-camera-actalign.jpg" muted playsinline controls preload="none" aria-label="ActAlign, success: push the block"></video></div><figcaption><span class="who">ActAlign</span><span class="chip pass"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Success</span></figcaption></figure>
+</div>
+<div class="ro-ctl"><button type="button" data-act="play" aria-pressed="false">Play all together</button><button type="button" data-act="restart">Restart</button><span class="sp">playback <button type="button" data-act="speed" data-rate="0.5" aria-pressed="false">0.5&times;</button><button type="button" data-act="speed" data-rate="1" aria-pressed="true">1&times;</button><button type="button" data-act="speed" data-rate="2" aria-pressed="false">2&times;</button></span></div>
+<p class="ro-note">Successes over 10 trials: QwenGR00T 0, ActAlign 3.</p>
+</div>
+<div class="ro" role="tabpanel" id="dobot-init" aria-labelledby="t-dobot-init" tabindex="0" hidden>
+<div class="ro-head"><p class="ro-instr">push the block</p><p class="ro-shift"><b>What changed:</b> the arm starts from a different initial state.</p></div>
+<div class="ro-grid" style="--n:2">
+<figure class="clip"><div class="v"><video src="assets/videos/dobot-robotinit-qwengr00t.mp4" poster="assets/posters/dobot-robotinit-qwengr00t.jpg" muted playsinline controls preload="none" aria-label="QwenGR00T, failure: push the block"></video></div><figcaption><span class="who">QwenGR00T</span><span class="chip fail"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Failure</span></figcaption></figure>
+<figure class="clip ours"><div class="v"><video src="assets/videos/dobot-robotinit-actalign.mp4" poster="assets/posters/dobot-robotinit-actalign.jpg" muted playsinline controls preload="none" aria-label="ActAlign, success: push the block"></video></div><figcaption><span class="who">ActAlign</span><span class="chip pass"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Success</span></figcaption></figure>
+</div>
+<div class="ro-ctl"><button type="button" data-act="play" aria-pressed="false">Play all together</button><button type="button" data-act="restart">Restart</button><span class="sp">playback <button type="button" data-act="speed" data-rate="0.5" aria-pressed="false">0.5&times;</button><button type="button" data-act="speed" data-rate="1" aria-pressed="true">1&times;</button><button type="button" data-act="speed" data-rate="2" aria-pressed="false">2&times;</button></span></div>
+<p class="ro-note">Successes over 10 trials: QwenGR00T 2, ActAlign 4.</p>
+</div>
+<div class="tscroll"><table class="t center">
+<thead><tr>
+<th scope="col">Setting</th>
+<th scope="col">QwenGR00T</th>
+<th scope="col">ActAlign (ours)</th>
+</tr></thead><tbody>
+<tr><th scope="row">In-domain push</th><td>6/10</td><td>6/10</td></tr>
+<tr><th scope="row">Robot initial state</th><td>2/10</td><td>4/10</td></tr>
+<tr><th scope="row">Camera view</th><td>0/10</td><td>3/10</td></tr>
+</tbody><caption>Dobot Magician: successful trials out of 10 per setting.</caption></table></div>
+</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== THE GAP ============================== -->
+<section class="sec" id="gap">
+  <div class="wrap">
+    <div class="rail"><div class="inner">
+      <h2>The gap</h2>
+      <p>Semantic similarity does not imply action similarity.</p>
+    </div></div>
+    <div class="col">
+      <div class="split">
+        <div class="prose">
+          <p>Current VLAs inherit their representations from a pretrained VLM, and they generalize well where the VLM does: new backgrounds, lighting, phrasing. They do much worse when the <strong>robot&rsquo;s initial state</strong> or the <strong>camera view</strong> changes, because those shifts change the action that is required while leaving the objects and the instruction the same.</p>
+          <p>Moving left or moving right to &ldquo;pick the milk&rdquo; share one object and one instruction, so a VLM encodes them almost identically, yet they need different actions. &ldquo;Pick the milk&rdquo; and &ldquo;pick the butter&rdquo; look different to a VLM and can need the same action.</p>
+          <p>Standard VLA fine-tuning injects action information only implicitly, through the action-prediction loss. The probe and t-SNE below show that this leaves the representation only partly organized by action. ActAlign makes that organization explicit while the object structure stays intact.</p>
+        </div>
+        <figure class="fig">
+          <div class="frame"><img src="assets/figs/intro.svg" alt="Two panels. Left: VLM representations cluster by object and mix actions. Right: a VLA needs representations that cluster by action." loading="lazy"></div>
+          <figcaption>Colors denote actions, shapes denote objects. VLMs group similar objects and mix actions (left); a VLA needs similar actions grouped (right).</figcaption>
+        </figure>
+      </div>
+
+      <figure class="fig">
+        <div class="frame">
+          <button class="zoom" type="button" data-zoom="assets/figs/motivation.png">Enlarge</button>
+          <img src="assets/figs/motivation.png" alt="Three panels: (a) best success rate per LIBERO-Plus shift, with robot initial state at 46.2 and camera view at 65.1 the lowest; (b) cross-object linear probe accuracy: Qwen3-VL 36.8, QwenGR00T 85.7, ActAlign 91.4; (c) t-SNE of the three models colored by object and by action pattern." loading="lazy">
+        </div>
+        <figcaption><b>(a)</b> Best success rate under each shift in the original LIBERO-Plus study: action-related shifts are the hardest. <b>(b)</b> A linear probe predicts the action pattern from frozen features, trained on one object and tested on another. Qwen3-VL is near chance (36.8%), VLA fine-tuning helps (QwenGR00T, 85.7%), ActAlign encodes the most (91.4%). <b>(c)</b> t-SNE of the same features, colored by object (top) and by action pattern (bottom). All three models separate objects; only ActAlign separates action patterns clearly.</figcaption>
+      </figure>
+
+      <figure class="fig" style="max-width: 560px">
+        <div class="frame"><img src="assets/figs/plane.svg" width="465" height="391" alt="Three models placed on two axes, object-centric and action-aware. Qwen3-VL features form three object clusters with the actions mixed inside each. QwenGR00T, after VLA fine-tuning, keeps the object clusters and shows partial action grouping. ActAlign keeps the objects apart and separates the three actions clearly." loading="lazy"></div>
+        <figcaption>Measured representations of the three models: shape is the object, color is the action. VLA fine-tuning (QwenGR00T) gives Qwen3-VL partial action awareness. ActAlign adds explicit action-aware alignment on top, and the objects remain separable.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== METHOD ============================== -->
+<section class="sec" id="method">
+  <div class="wrap">
+    <div class="rail"><div class="inner">
+      <h2>Method</h2>
+      <p>Align during training. Drop the branch at inference.</p>
+    </div></div>
+    <div class="col">
+      <figure class="fig">
+        <div class="frame">
+          <button class="zoom" type="button" data-zoom="assets/figs/framework.svg">Enlarge</button>
+          <img src="assets/figs/framework.svg" alt="ActAlign framework. A VLM encoder processes visual tokens, text tokens and replicated CLS tokens. The CLS states pass through a projection into an action-aware latent space and a shared action decoder reconstructs the real actions (alignment loss). A flow-matching diffusion block conditioned on the VLM states feeds the same decoder to generate actions (VLA loss). At inference the alignment branch is removed.">
+        </div>
+        <figcaption>The model has a VLM encoder, an action-aware alignment module and an action prediction module. In training, the alignment module reconstructs the ground-truth actions from the VLM&rsquo;s CLS states (<i>L</i><sub>align</sub>), and the diffusion head generates actions (<i>L</i><sub>vla</sub>) through the same decoder. At inference only the VLM encoder and the action prediction module run.</figcaption>
+      </figure>
+
+      <div class="steps">
+        <div class="step">
+          <p class="n">Design 1</p>
+          <h3>Actions are the supervision</h3>
+          <p>Every demonstration already contains its action trajectory. ActAlign appends one [CLS] token per step of the action chunk, projects their output states with a linear layer, and decodes them back into the ground-truth actions. No VQA-style annotation and no pretrained action encoder are involved.</p>
+        </div>
+        <div class="step">
+          <p class="n">Design 2</p>
+          <h3>One decoder, two branches</h3>
+          <p>The decoder that reconstructs actions from the projected tokens is the one that ends the flow-matching action head. Alignment and generation therefore work in a single action-aware latent space, and what alignment learns carries over to generation.</p>
+        </div>
+        <div class="step">
+          <p class="n">At test time</p>
+          <h3>Nothing extra to run</h3>
+          <p>The alignment branch is used only in training. Inference is the standard pipeline, a VLM followed by iterative denoising in the action head, with almost no added cost or architecture.</p>
+        </div>
+      </div>
+
+      <div class="eq" role="group" aria-label="Training objective">
+        <div class="row">
+          <math class="m" aria-label="L equals L vla plus lambda L align"><mi mathvariant="normal">&#x2112;</mi><mo>=</mo><msub><mi mathvariant="normal">&#x2112;</mi><mtext>vla</mtext></msub><mo>+</mo><mi>&lambda;</mi><mo>&#x2062;</mo><msub><mi mathvariant="normal">&#x2112;</mi><mtext>align</mtext></msub></math>
+          <span class="why">flow-matching action loss plus alignment, &lambda; = 0.1</span>
+        </div>
+        <div class="row">
+          <math class="m" aria-label="L align equals the expected squared error between the decoded projected CLS states and the ground-truth action chunk"><msub><mi mathvariant="normal">&#x2112;</mi><mtext>align</mtext></msub><mo>=</mo><msub><mi mathvariant="normal">E</mi><mi>D</mi></msub><mo>&#x2062;</mo><msup><mrow><mo stretchy="false">&#x2016;</mo><msub><mi>f</mi><mrow><mi>&phi;</mi><mo>&prime;</mo></mrow></msub><mo stretchy="false">(</mo><mi style="font-weight:bold">W</mi><mo>&#x2062;</mo><msubsup><mi style="font-weight:bold">h</mi><mi>t</mi><mtext>cls</mtext></msubsup><mo>+</mo><mi style="font-weight:bold">b</mi><mo stretchy="false">)</mo><mo>&minus;</mo><msub><mi style="font-weight:bold">a</mi><mrow><mi>t</mi><mo>:</mo><mi>t</mi><mo>+</mo><mi>H</mi><mo>&minus;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x2016;</mo></mrow><mn>2</mn></msup></math>
+          <span class="why">the shared decoder reconstructs the action chunk from the projected CLS states</span>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p><strong>Implementation.</strong> Qwen3-VL-4B-Instruct backbone, a DiT action head trained with flow matching, a linear alignment projector and a two-layer MLP action decoder. The VLM is fine-tuned directly on each benchmark&rsquo;s robot data, with no large-scale robot pretraining stage. The method is not tied to this backbone: on RoboTwin 2.0 it is applied to VLAct, a VLM already pretrained on robot data.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== RESULTS ============================== -->
+<section class="sec" id="results">
+  <div class="wrap">
+    <div class="rail"><div class="inner">
+      <h2>Results</h2>
+      <p>Four simulation benchmarks. Success rate, %.</p>
+    </div></div>
+    <div class="col">
+      <div class="tabs" role="tablist" aria-label="Benchmark">
+        <button type="button" role="tab" id="tab-lp" aria-controls="p-lp" aria-selected="true">LIBERO-Plus</button>
+        <button type="button" role="tab" id="tab-lb" aria-controls="p-lb" aria-selected="false" tabindex="-1">LIBERO</button>
+        <button type="button" role="tab" id="tab-rt" aria-controls="p-rt" aria-selected="false" tabindex="-1">RoboTwin 2.0</button>
+        <button type="button" role="tab" id="tab-sg" aria-controls="p-sg" aria-selected="false" tabindex="-1">SimplerEnv Google Robot</button>
+        <button type="button" role="tab" id="tab-sw" aria-controls="p-sw" aria-selected="false" tabindex="-1">SimplerEnv WidowX</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-lp" aria-labelledby="tab-lp" tabindex="0">
+        <div class="panel-head">
+          <p class="big">78.4 <small>average, best among policies trained on LIBERO</small></p>
+          <p>Trained on the four LIBERO suites, evaluated zero-shot on LIBERO-Plus perturbations. ActAlign is best under robot initial-state shift (60.2, a relative 8.5% over QwenGR00T) and best on average.</p>
+        </div>
+        <div class="chart" id="chart-lp">
+          <h4>What alignment changes, shift by shift</h4>
+          <div class="legend">
+            <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.5" fill="#fff" stroke="#5b6470" stroke-width="2"/></svg>QwenGR00T, same architecture without alignment</span>
+            <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="#2f7d24"/></svg>ActAlign</span>
+          </div>
+<svg class="plot" viewBox="0 0 760 356" role="group" aria-label="LIBERO-Plus success rate by shift type, QwenGR00T versus ActAlign"><line x1="176.0" x2="176.0" y1="8" y2="314" stroke="#e7ebe6"/><text class="tick" x="176.0" y="330" text-anchor="middle">50</text><line x1="272.8" x2="272.8" y1="8" y2="314" stroke="#e7ebe6"/><text class="tick" x="272.8" y="330" text-anchor="middle">60</text><line x1="369.6" x2="369.6" y1="8" y2="314" stroke="#e7ebe6"/><text class="tick" x="369.6" y="330" text-anchor="middle">70</text><line x1="466.4" x2="466.4" y1="8" y2="314" stroke="#e7ebe6"/><text class="tick" x="466.4" y="330" text-anchor="middle">80</text><line x1="563.2" x2="563.2" y1="8" y2="314" stroke="#e7ebe6"/><text class="tick" x="563.2" y="330" text-anchor="middle">90</text><line x1="660.0" x2="660.0" y1="8" y2="314" stroke="#e7ebe6"/><text class="tick" x="660.0" y="330" text-anchor="middle">100</text><text class="tick" x="660" y="348" text-anchor="end">success rate, %</text><text class="tick" x="752" y="330" text-anchor="end">change</text><text class="grp" x="0" y="23">Action-related shifts</text><g class="row" tabindex="0" role="img" aria-label="Robot initial state: QwenGR00T 55.5, ActAlign 60.2, change +4.7" data-name="Robot initial state" data-base="55.5" data-ours="60.2"><rect class="hit" x="0" y="32" width="760" height="30" rx="4"/><text class="lab" x="8" y="51.5">Robot initial state</text><line x1="229.2" x2="274.7" y1="47.0" y2="47.0" stroke="#2f7d24" stroke-width="2" stroke-linecap="round" opacity="0.55"/><circle cx="229.2" cy="47.0" r="4.5" fill="#fff" stroke="#5b6470" stroke-width="2"/><circle cx="274.7" cy="47.0" r="6.5" fill="#2f7d24" stroke="#fff" stroke-width="2"/><text class="delta" x="752" y="51.5" text-anchor="end">+4.7</text></g><g class="row" tabindex="0" role="img" aria-label="Camera view: QwenGR00T 53.1, ActAlign 59.0, change +5.9" data-name="Camera view" data-base="53.1" data-ours="59.0"><rect class="hit" x="0" y="62" width="760" height="30" rx="4"/><text class="lab" x="8" y="81.5">Camera view</text><line x1="206.0" x2="263.1" y1="77.0" y2="77.0" stroke="#2f7d24" stroke-width="2" stroke-linecap="round" opacity="0.55"/><circle cx="206.0" cy="77.0" r="4.5" fill="#fff" stroke="#5b6470" stroke-width="2"/><circle cx="263.1" cy="77.0" r="6.5" fill="#2f7d24" stroke="#fff" stroke-width="2"/><text class="delta" x="752" y="81.5" text-anchor="end">+5.9</text></g><text class="grp" x="0" y="107">Semantic and appearance shifts</text><g class="row" tabindex="0" role="img" aria-label="Layout: QwenGR00T 75.5, ActAlign 79.7, change +4.2" data-name="Layout" data-base="75.5" data-ours="79.7"><rect class="hit" x="0" y="116" width="760" height="30" rx="4"/><text class="lab" x="8" y="135.5">Layout</text><line x1="422.8" x2="463.5" y1="131.0" y2="131.0" stroke="#2f7d24" stroke-width="2" stroke-linecap="round" opacity="0.55"/><circle cx="422.8" cy="131.0" r="4.5" fill="#fff" stroke="#5b6470" stroke-width="2"/><circle cx="463.5" cy="131.0" r="6.5" fill="#2f7d24" stroke="#fff" stroke-width="2"/><text class="delta" x="752" y="135.5" text-anchor="end">+4.2</text></g><g class="row" tabindex="0" role="img" aria-label="Noise: QwenGR00T 68.2, ActAlign 79.1, change +10.9" data-name="Noise" data-base="68.2" data-ours="79.1"><rect class="hit" x="0" y="146" width="760" height="30" rx="4"/><text class="lab" x="8" y="165.5">Noise</text><line x1="352.2" x2="457.7" y1="161.0" y2="161.0" stroke="#2f7d24" stroke-width="2" stroke-linecap="round" opacity="0.55"/><circle cx="352.2" cy="161.0" r="4.5" fill="#fff" stroke="#5b6470" stroke-width="2"/><circle cx="457.7" cy="161.0" r="6.5" fill="#2f7d24" stroke="#fff" stroke-width="2"/><text class="delta" x="752" y="165.5" text-anchor="end">+10.9</text></g><g class="row" tabindex="0" role="img" aria-label="Language: QwenGR00T 90.6, ActAlign 91.2, change +0.6" data-name="Language" data-base="90.6" data-ours="91.2"><rect class="hit" x="0" y="176" width="760" height="30" rx="4"/><text class="lab" x="8" y="195.5">Language</text><line x1="569.0" x2="574.8" y1="191.0" y2="191.0" stroke="#2f7d24" stroke-width="2" stroke-linecap="round" opacity="0.55"/><circle cx="569.0" cy="191.0" r="4.5" fill="#fff" stroke="#5b6470" stroke-width="2"/><circle cx="574.8" cy="191.0" r="6.5" fill="#2f7d24" stroke="#fff" stroke-width="2"/><text class="delta" x="752" y="195.5" text-anchor="end">+0.6</text></g><g class="row" tabindex="0" role="img" aria-label="Light: QwenGR00T 93.1, ActAlign 96.2, change +3.1" data-name="Light" data-base="93.1" data-ours="96.2"><rect class="hit" x="0" y="206" width="760" height="30" rx="4"/><text class="lab" x="8" y="225.5">Light</text><line x1="593.2" x2="623.2" y1="221.0" y2="221.0" stroke="#2f7d24" stroke-width="2" stroke-linecap="round" opacity="0.55"/><circle cx="593.2" cy="221.0" r="4.5" fill="#fff" stroke="#5b6470" stroke-width="2"/><circle cx="623.2" cy="221.0" r="6.5" fill="#2f7d24" stroke="#fff" stroke-width="2"/><text class="delta" x="752" y="225.5" text-anchor="end">+3.1</text></g><g class="row" tabindex="0" role="img" aria-label="Background: QwenGR00T 94.6, ActAlign 93.3, change −1.3" data-name="Background" data-base="94.6" data-ours="93.3"><rect class="hit" x="0" y="236" width="760" height="30" rx="4"/><text class="lab" x="8" y="255.5">Background</text><line x1="607.7" x2="595.1" y1="251.0" y2="251.0" stroke="#c23b2a" stroke-width="2" stroke-linecap="round" opacity="0.55"/><circle cx="607.7" cy="251.0" r="4.5" fill="#fff" stroke="#5b6470" stroke-width="2"/><circle cx="595.1" cy="251.0" r="6.5" fill="#2f7d24" stroke="#fff" stroke-width="2"/><text class="delta" x="752" y="255.5" text-anchor="end">−1.3</text></g><line x1="0" x2="760" y1="274" y2="274" stroke="#dce1db"/><g class="row" tabindex="0" role="img" aria-label="Average: QwenGR00T 74.1, ActAlign 78.4, change +4.3" data-name="Average" data-base="74.1" data-ours="78.4"><rect class="hit" x="0" y="280" width="760" height="30" rx="4"/><text class="lab em" x="8" y="299.5">Average</text><line x1="409.3" x2="450.9" y1="295.0" y2="295.0" stroke="#2f7d24" stroke-width="2" stroke-linecap="round" opacity="0.55"/><circle cx="409.3" cy="295.0" r="4.5" fill="#fff" stroke="#5b6470" stroke-width="2"/><circle cx="450.9" cy="295.0" r="6.5" fill="#2f7d24" stroke="#fff" stroke-width="2"/><text class="delta" x="752" y="299.5" text-anchor="end">+4.3</text></g></svg>
+          <div class="tip" hidden></div>
+        </div>
+<div class="tscroll"><table class="t ">
+<thead><tr>
+<th scope="col">Method</th>
+<th scope="col">Camera</th>
+<th scope="col">Robot</th>
+<th scope="col">Language</th>
+<th scope="col">Light</th>
+<th scope="col">Background</th>
+<th scope="col">Noise</th>
+<th scope="col">Layout</th>
+<th scope="col">Average</th>
+</tr></thead><tbody>
+<tr class="grp"><td colspan="9">Trained on LIBERO-Plus (in-domain adaptation)</td></tr>
+<tr><th scope="row">OpenVLA-OFT</th><td>92.8</td><td>30.3</td><td>85.8</td><td>94.9</td><td>93.9</td><td>89.3</td><td>77.6</td><td>79.6</td></tr>
+<tr class="grp"><td colspan="9">Trained on LIBERO (generalization)</td></tr>
+<tr><th scope="row">OpenVLA</th><td>0.8</td><td>3.5</td><td>23.0</td><td>8.1</td><td>34.8</td><td>15.2</td><td>28.5</td><td>15.6</td></tr>
+<tr><th scope="row">OpenVLA-OFT</th><td><span class="r3">56.4</span></td><td>31.9</td><td>79.5</td><td>88.7</td><td><span class="r3">93.3</span></td><td>75.8</td><td><span class="r3">74.2</span></td><td><span class="r3">69.6</span></td></tr>
+<tr><th scope="row">OpenVLA-OFT_w</th><td>10.4</td><td>38.7</td><td>70.5</td><td>76.8</td><td><span class="r2">93.6</span></td><td>49.9</td><td>69.9</td><td>55.8</td></tr>
+<tr><th scope="row">NORA</th><td>2.2</td><td>37.0</td><td>65.1</td><td>45.7</td><td>58.6</td><td>12.8</td><td>62.1</td><td>39.0</td></tr>
+<tr><th scope="row">WorldVLA</th><td>0.1</td><td>27.9</td><td>41.6</td><td>43.7</td><td>17.1</td><td>10.9</td><td>38.0</td><td>25.0</td></tr>
+<tr><th scope="row">UniVLA</th><td>1.8</td><td><span class="r3">46.2</span></td><td>69.6</td><td>69.0</td><td>81.0</td><td>21.2</td><td>31.9</td><td>42.9</td></tr>
+<tr><th scope="row">&pi;<sub>0</sub></th><td>13.8</td><td>6.0</td><td>58.8</td><td>85.0</td><td>81.4</td><td><span class="r2">79.0</span></td><td>68.9</td><td>53.6</td></tr>
+<tr><th scope="row">&pi;<sub>0</sub>-FAST</th><td><span class="r1">65.1</span></td><td>21.6</td><td>61.0</td><td>73.2</td><td>73.2</td><td>74.4</td><td>68.8</td><td>61.6</td></tr>
+<tr><th scope="row">RIPT-VLA</th><td>55.2</td><td>31.2</td><td>77.6</td><td>88.4</td><td>91.6</td><td>73.5</td><td><span class="r3">74.2</span></td><td>68.4</td></tr>
+<tr><th scope="row">OpenVLA-OFT_m</th><td>55.6</td><td>21.7</td><td><span class="r3">81.0</span></td><td><span class="r3">92.7</span></td><td>91.0</td><td><span class="r3">78.6</span></td><td>68.7</td><td>67.9</td></tr>
+<tr class="sep"><th scope="row">QwenGR00T</th><td>53.1</td><td><span class="r2">55.5</span></td><td><span class="r2">90.6</span></td><td><span class="r2">93.1</span></td><td><span class="r1">94.6</span></td><td>68.2</td><td><span class="r2">75.5</span></td><td><span class="r2">74.1</span></td></tr>
+<tr class="ours"><th scope="row">ActAlign (ours)</th><td><span class="r2">59.0</span></td><td><span class="r1">60.2</span></td><td><span class="r1">91.2</span></td><td><span class="r1">96.2</span></td><td><span class="r3">93.3</span></td><td><span class="r1">79.1</span></td><td><span class="r1">79.7</span></td><td><span class="r1">78.4</span></td></tr>
+</tbody><caption>LIBERO-Plus, out-of-domain success rate (%) by perturbation type. <span class="key"><span class="r1">Best</span>, <span class="r2">second</span> and <span class="r3">third</span> are marked as in the paper.</span></caption></table></div>
+<div class="tscroll"><table class="t ">
+<thead><tr>
+<th scope="col">Method</th>
+<th scope="col">Camera</th>
+<th scope="col">Robot</th>
+<th scope="col">Language</th>
+<th scope="col">Light</th>
+<th scope="col">Background</th>
+<th scope="col">Noise</th>
+<th scope="col">Layout</th>
+<th scope="col">Average</th>
+</tr></thead><tbody>
+<tr><th scope="row">VLAct-GR00T&dagger;</th><td>60.0</td><td>63.9</td><td>86.1</td><td>97.0</td><td>94.6</td><td>77.1</td><td>82.3</td><td>78.6</td></tr>
+<tr class="ours"><th scope="row">ActAlign (VLAct)</th><td>57.2</td><td>66.9</td><td>87.1</td><td>98.0</td><td>94.4</td><td>86.1</td><td>83.8</td><td>80.6</td></tr>
+</tbody><caption>The same evaluation with a VLAct backbone, trained on LIBERO. Alignment still helps after robot-data pretraining (78.6 to 80.6). &dagger; VLAct-GR00T trained by the authors; not a number reported in the VLAct paper.</caption></table></div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-lb" aria-labelledby="tab-lb" tabindex="0" hidden>
+        <div class="panel-head">
+          <p class="big">96.8 <small>average, best on Object, Goal and Long</small></p>
+          <p>In-domain performance. ActAlign is on par with methods that rely on large-scale robot pretraining, without that stage.</p>
+        </div>
+<div class="tscroll"><table class="t ">
+<thead><tr>
+<th scope="col">Method</th>
+<th scope="col">Spatial</th>
+<th scope="col">Object</th>
+<th scope="col">Goal</th>
+<th scope="col">Long</th>
+<th scope="col">Avg</th>
+</tr></thead><tbody>
+<tr><th scope="row">Diffusion Policy</th><td>78.3</td><td>92.5</td><td>68.3</td><td>50.5</td><td>72.4</td></tr>
+<tr><th scope="row">TraceVLA</th><td>84.6</td><td>85.2</td><td>75.1</td><td>54.1</td><td>74.8</td></tr>
+<tr><th scope="row">Octo</th><td>78.9</td><td>85.7</td><td>84.6</td><td>51.1</td><td>75.1</td></tr>
+<tr><th scope="row">OpenVLA</th><td>84.7</td><td>88.4</td><td>79.2</td><td>53.7</td><td>76.5</td></tr>
+<tr><th scope="row">SpatialVLA</th><td>88.2</td><td>89.9</td><td>78.6</td><td>55.5</td><td>78.1</td></tr>
+<tr><th scope="row">GRAPE</th><td>87.6</td><td>91.2</td><td>82.2</td><td>55.8</td><td>79.2</td></tr>
+<tr><th scope="row">VLA-RL</th><td>90.2</td><td>91.8</td><td>82.2</td><td>59.8</td><td>81.0</td></tr>
+<tr><th scope="row">CoT-VLA</th><td>87.5</td><td>91.6</td><td>87.6</td><td>69.0</td><td>83.9</td></tr>
+<tr><th scope="row">WorldVLA</th><td>87.6</td><td>96.2</td><td>83.4</td><td>60.0</td><td>81.8</td></tr>
+<tr><th scope="row">ThinkAct</th><td>88.3</td><td>91.4</td><td>87.1</td><td>70.9</td><td>84.4</td></tr>
+<tr><th scope="row">&pi;<sub>0</sub>-FAST</th><td>96.4</td><td>96.8</td><td>88.6</td><td>60.2</td><td>85.5</td></tr>
+<tr><th scope="row">VLA-OS</th><td>87.0</td><td>96.5</td><td>92.7</td><td>66.0</td><td>85.6</td></tr>
+<tr><th scope="row">MolmoAct</th><td>87.0</td><td>95.4</td><td>87.6</td><td>77.2</td><td>86.6</td></tr>
+<tr><th scope="row">NORA</th><td>92.2</td><td>95.4</td><td>89.4</td><td>74.6</td><td>87.9</td></tr>
+<tr><th scope="row">FlowVLA</th><td>93.2</td><td>95.0</td><td>91.6</td><td>72.6</td><td>88.1</td></tr>
+<tr><th scope="row">4D-VLA</th><td>88.9</td><td>95.2</td><td>90.9</td><td>79.1</td><td>88.6</td></tr>
+<tr><th scope="row">SmolVLA</th><td>93.0</td><td>94.0</td><td>91.0</td><td>77.0</td><td>88.8</td></tr>
+<tr><th scope="row">GraspVLA</th><td>&ndash;</td><td>94.1</td><td>91.2</td><td>82.0</td><td>89.1</td></tr>
+<tr><th scope="row">GR00T N1</th><td>94.4</td><td>97.6</td><td>93.0</td><td>90.6</td><td>93.9</td></tr>
+<tr><th scope="row">&pi;<sub>0</sub></th><td><span class="r3">96.8</span></td><td>98.8</td><td>95.8</td><td>85.2</td><td>94.2</td></tr>
+<tr><th scope="row">PD-VLA</th><td>95.5</td><td>96.7</td><td>94.9</td><td>91.7</td><td>94.7</td></tr>
+<tr><th scope="row">UniVLA</th><td>96.5</td><td>96.8</td><td>95.6</td><td>92.0</td><td>95.2</td></tr>
+<tr><th scope="row">UnifiedVLA</th><td>95.4</td><td>98.8</td><td>93.6</td><td>94.0</td><td>95.5</td></tr>
+<tr><th scope="row">OpenVLA-OFT</th><td><span class="r2">97.6</span></td><td>98.4</td><td><span class="r2">97.9</span></td><td><span class="r3">94.5</span></td><td><span class="r2">97.1</span></td></tr>
+<tr><th scope="row">VLA-Adapter</th><td><span class="r1">97.8</span></td><td><span class="r2">99.2</span></td><td>97.2</td><td><span class="r2">95.0</span></td><td><span class="r1">97.3</span></td></tr>
+<tr class="sep"><th scope="row">QwenGR00T</th><td>95.0</td><td><span class="r3">99.0</span></td><td><span class="r3">97.6</span></td><td>93.8</td><td>96.4</td></tr>
+<tr class="ours"><th scope="row">ActAlign (ours)</th><td>94.4</td><td><span class="r1">99.4</span></td><td><span class="r1">98.0</span></td><td><span class="r1">95.2</span></td><td><span class="r3">96.8</span></td></tr>
+</tbody><caption>LIBERO, in-domain success rate (%). <span class="key"><span class="r1">Best</span>, <span class="r2">second</span> and <span class="r3">third</span> are marked as in the paper.</span></caption></table></div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-rt" aria-labelledby="tab-rt" tabindex="0" hidden>
+        <div class="panel-head">
+          <p class="big">91.2 <small>average, best overall</small></p>
+          <p>Bimanual manipulation. ActAlign is trained on a VLAct backbone with 50 clean and 500 randomized trajectories per task. Against VLAct-GR00T on the same backbone, the Random setting improves by 4.2 points, so alignment still helps a VLM that was already pretrained on robot data.</p>
+        </div>
+<div class="tscroll"><table class="t ">
+<thead><tr>
+<th scope="col">Method</th>
+<th scope="col">Clean</th>
+<th scope="col">Random</th>
+<th scope="col">Avg</th>
+</tr></thead><tbody>
+<tr><th scope="row">&pi;<sub>0</sub></th><td>65.9</td><td>58.4</td><td>62.2</td></tr>
+<tr><th scope="row">&pi;<sub>0.5</sub></th><td>82.7</td><td>76.8</td><td>79.8</td></tr>
+<tr><th scope="row">X-VLA</th><td>72.8</td><td>72.8</td><td>72.8</td></tr>
+<tr><th scope="row">Lingbot-VLA</th><td>88.6</td><td>86.7</td><td>87.7</td></tr>
+<tr><th scope="row">Abot-M0</th><td>86.1</td><td>85.1</td><td>85.6</td></tr>
+<tr><th scope="row">InternVLA-A1</th><td>89.4</td><td><span class="r2">89.6</span></td><td><span class="r3">89.5</span></td></tr>
+<tr><th scope="row">Being-H0.7</th><td><span class="r2">90.2</span></td><td><span class="r2">89.6</span></td><td><span class="r2">89.9</span></td></tr>
+<tr class="grp"><td colspan="4">Trained on the VLAct backbone</td></tr>
+<tr><th scope="row">VLAct-GR00T</th><td><span class="r3">89.6</span></td><td><span class="r3">87.4</span></td><td>88.5</td></tr>
+<tr class="ours"><th scope="row">ActAlign (ours)</th><td><span class="r1">90.7</span></td><td><span class="r1">91.6</span></td><td><span class="r1">91.2</span></td></tr>
+</tbody><caption>RoboTwin 2.0 success rate (%), Clean and Random settings. <span class="key"><span class="r1">Best</span>, <span class="r2">second</span> and <span class="r3">third</span> are marked as in the paper.</span></caption></table></div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-sg" aria-labelledby="tab-sg" tabindex="0" hidden>
+        <div class="panel-head">
+          <p class="big">93.2 <small>Pick Coke Can, best</small></p>
+          <p>Trained on Bridge-v2 and Fractal; variant-aggregated results. Overall performance is comparable to baselines that use extra pretraining data. The Open Drawer drop comes largely from openings short of the 15&nbsp;cm that SimplerEnv requires; see <a href="#analysis">Analysis</a>.</p>
+        </div>
+<div class="tscroll"><table class="t ">
+<thead><tr>
+<th scope="col">Method</th>
+<th scope="col">Pick Coke Can</th>
+<th scope="col">Move Near</th>
+<th scope="col">Open Drawer</th>
+<th scope="col">Open Top Drawer</th>
+<th scope="col">Avg</th>
+</tr></thead><tbody>
+<tr><th scope="row">RT-1</th><td><span class="r3">89.8</span></td><td>50.0</td><td>32.3</td><td>2.6</td><td>43.7</td></tr>
+<tr><th scope="row">RT-1-X</th><td>49.0</td><td>32.3</td><td>29.4</td><td>10.1</td><td>30.2</td></tr>
+<tr><th scope="row">RT-2-X</th><td>82.3</td><td><span class="r3">79.2</span></td><td>35.3</td><td>20.6</td><td>54.4</td></tr>
+<tr><th scope="row">OpenVLA</th><td>60.8</td><td>67.7</td><td>28.8</td><td>0.0</td><td>39.3</td></tr>
+<tr><th scope="row">CogACT</th><td>89.6</td><td><span class="r2">80.8</span></td><td>28.3</td><td><span class="r1">46.6</span></td><td><span class="r2">61.3</span></td></tr>
+<tr><th scope="row">SpatialVLA</th><td>88.0</td><td><span class="r1">82.5</span></td><td>41.8</td><td>&ndash;</td><td><span class="r1">70.7</span></td></tr>
+<tr><th scope="row">&pi;<sub>0</sub></th><td>75.2</td><td>63.7</td><td>25.6</td><td>&ndash;</td><td>54.8</td></tr>
+<tr><th scope="row">&pi;<sub>0</sub>-FAST</th><td>77.6</td><td>68.2</td><td>31.3</td><td>&ndash;</td><td>59.0</td></tr>
+<tr><th scope="row">GR00T N1.5</th><td>69.3</td><td>68.7</td><td>35.8</td><td>4.0</td><td>44.5</td></tr>
+<tr><th scope="row">Magma</th><td>68.8</td><td>65.7</td><td><span class="r1">53.4</span></td><td>18.5</td><td>51.6</td></tr>
+<tr class="sep"><th scope="row">QwenGR00T</th><td><span class="r2">92.5</span></td><td>59.2</td><td><span class="r2">50.2</span></td><td><span class="r3">33.9</span></td><td>59.0</td></tr>
+<tr class="ours"><th scope="row">ActAlign (ours)</th><td><span class="r1">93.2</span></td><td>65.2</td><td><span class="r3">42.4</span></td><td><span class="r2">36.8</span></td><td><span class="r3">59.4</span></td></tr>
+</tbody><caption>SimplerEnv Google Robot success rate (%). A dash means not reported. <span class="key"><span class="r1">Best</span>, <span class="r2">second</span> and <span class="r3">third</span> are marked as in the paper.</span></caption></table></div>
+        <figure class="fig" style="max-width: 560px">
+          <div class="frame"><img src="assets/figs/simpler-variants.svg" alt="Mean success on Pick Coke Can and Move Near across the base setting and environmental variants, ActAlign versus QwenGR00T." loading="lazy"></div>
+          <figcaption>Mean success on Pick Coke Can and Move Near across the base setting and environmental variants.</figcaption>
+        </figure>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-sw" aria-labelledby="tab-sw" tabindex="0" hidden>
+        <div class="panel-head">
+          <p class="big">63.4 <small>average, highest among compared methods</small></p>
+          <p>Four WidowX/Bridge tasks. QwenGR00T reaches 62.9.</p>
+        </div>
+<div class="tscroll"><table class="t ">
+<thead><tr>
+<th scope="col">Method</th>
+<th scope="col">Spoon on Towel</th>
+<th scope="col">Carrot on Plate</th>
+<th scope="col">Stack Block</th>
+<th scope="col">Eggplant in Basket</th>
+<th scope="col">Avg</th>
+</tr></thead><tbody>
+<tr><th scope="row">RT-1-X</th><td>0.0</td><td>4.2</td><td>0.0</td><td>0.0</td><td>1.1</td></tr>
+<tr><th scope="row">Octo-Base</th><td>15.8</td><td>12.5</td><td>0.0</td><td>41.7</td><td>17.5</td></tr>
+<tr><th scope="row">Octo-Small</th><td>41.7</td><td>8.2</td><td>0.0</td><td>56.7</td><td>26.7</td></tr>
+<tr><th scope="row">OpenVLA</th><td>4.2</td><td>0.0</td><td>0.0</td><td>12.5</td><td>4.2</td></tr>
+<tr><th scope="row">CogACT</th><td>71.7</td><td>50.8</td><td>15.0</td><td>67.5</td><td>51.3</td></tr>
+<tr><th scope="row">SpatialVLA</th><td>16.7</td><td>25.0</td><td>29.2</td><td><span class="r1">100.0</span></td><td>42.7</td></tr>
+<tr><th scope="row">&pi;<sub>0</sub></th><td>29.1</td><td>0.0</td><td>16.6</td><td>62.5</td><td>27.1</td></tr>
+<tr><th scope="row">&pi;<sub>0</sub>-FAST</th><td>29.1</td><td>21.9</td><td>10.8</td><td>66.6</td><td>48.3</td></tr>
+<tr><th scope="row">GR00T N1.5</th><td><span class="r2">75.3</span></td><td><span class="r2">54.3</span></td><td><span class="r1">57.0</span></td><td>61.3</td><td><span class="r3">61.9</span></td></tr>
+<tr><th scope="row">Magma</th><td>37.5</td><td>31.0</td><td>12.7</td><td>60.5</td><td>35.8</td></tr>
+<tr class="sep"><th scope="row">QwenGR00T</th><td><span class="r1">80.0</span></td><td><span class="r3">53.3</span></td><td><span class="r3">35.8</span></td><td><span class="r2">82.5</span></td><td><span class="r2">62.9</span></td></tr>
+<tr class="ours"><th scope="row">ActAlign (ours)</th><td><span class="r3">74.2</span></td><td><span class="r1">64.2</span></td><td><span class="r2">38.3</span></td><td><span class="r3">76.7</span></td><td><span class="r1">63.4</span></td></tr>
+</tbody><caption>SimplerEnv WidowX/Bridge success rate (%). <span class="key"><span class="r1">Best</span>, <span class="r2">second</span> and <span class="r3">third</span> are marked as in the paper.</span></caption></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ANALYSIS ============================== -->
+<section class="sec" id="analysis">
+  <div class="wrap">
+    <div class="rail"><div class="inner">
+      <h2>Analysis</h2>
+      <p>Where the gain comes from, and what it costs.</p>
+    </div></div>
+    <div class="col">
+      <div class="split even">
+        <figure class="fig">
+          <div class="frame"><img src="assets/figs/attention.svg" alt="Cross-attention maps for 'pick the milk' and 'pick the salad dressing'. QwenGR00T attention sits on the robot arm; ActAlign attention extends over the workspace toward the target." loading="lazy"></div>
+          <figcaption>Cross-attention between the VLM and the action head. QwenGR00T concentrates on the robot arm; ActAlign spreads attention over the workspace, including movable areas and the target.</figcaption>
+        </figure>
+        <div style="display:grid; gap:18px">
+          <div>
+            <h3>Both parts contribute</h3>
+            <p class="key" style="margin-top:6px">The gain is mainly out-of-domain. Changes are relative to the QwenGR00T baseline in the first row.</p>
+          </div>
+<div class="tscroll"><table class="t center tight">
+<thead><tr><th scope="col"><i>L</i><sub>align</sub></th><th scope="col">Shared decoder</th><th scope="col">LIBERO</th><th scope="col">LIBERO-Plus</th></tr></thead>
+<tbody>
+<tr><th scope="row"><svg class="no" viewBox="0 0 16 16" role="img" aria-label="no"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="#68737d" stroke-width="2" stroke-linecap="round"/></svg></th><td><svg class="no" viewBox="0 0 16 16" role="img" aria-label="no"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="#68737d" stroke-width="2" stroke-linecap="round"/></svg></td><td>96.4</td><td>74.1</td></tr>
+<tr><th scope="row"><svg class="yes" viewBox="0 0 16 16" role="img" aria-label="yes"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="#2f7d24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></th><td><svg class="no" viewBox="0 0 16 16" role="img" aria-label="no"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="#68737d" stroke-width="2" stroke-linecap="round"/></svg></td><td>96.3<span class="dl dn">&minus;0.1</span></td><td>77.4<span class="dl up">+3.3</span></td></tr>
+<tr class="ours"><th scope="row"><svg class="yes" viewBox="0 0 16 16" role="img" aria-label="yes"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="#2f7d24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></th><td><svg class="yes" viewBox="0 0 16 16" role="img" aria-label="yes"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="#2f7d24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td><span class="r1">96.8</span><span class="dl up">+0.4</span></td><td><span class="r1">78.4</span><span class="dl up">+4.3</span></td></tr>
+</tbody><caption>Design ablation. In-domain (LIBERO) and out-of-domain (LIBERO-Plus) average success, %.</caption></table></div>
+<div class="tscroll"><table class="t center tight">
+<thead><tr><th scope="col">Loss weight &lambda;</th><th scope="col">0</th><th scope="col">0.1</th><th scope="col">0.3</th><th scope="col">0.5</th></tr></thead>
+<tbody><tr><th scope="row">LIBERO-Plus</th><td>74.1</td><td><span class="r1">78.37</span></td><td>75.02</td><td>76.93</td></tr></tbody>
+<caption>Out-of-domain average for different alignment weights. &lambda; = 0.1 is the default.</caption></table></div>
+        </div>
+      </div>
+
+      <div class="two">
+        <figure class="fig">
+          <div class="frame"><img src="assets/figs/object-probe.svg" alt="Object linear probing accuracy on COCO crops for Qwen3-VL, QwenGR00T and ActAlign." loading="lazy"></div>
+          <figcaption><b>Object knowledge is kept.</b> On an 80-class COCO-crop linear probe, ActAlign is within 0.59 points of QwenGR00T (61.57% vs. 62.16%) while its action probe rises from 85.7% to 91.4%.</figcaption>
+        </figure>
+        <figure class="fig">
+          <div class="frame"><img src="assets/figs/drawer-threshold.svg" alt="SimplerEnv Open Drawer success rate as the required opening distance is relaxed from 0.15 m to 0.05 m, ActAlign versus QwenGR00T." loading="lazy"></div>
+          <figcaption><b>The Open Drawer gap is a threshold effect.</b> At the official 0.15&nbsp;m criterion ActAlign scores 42.4% against 50.2%. The two meet near 0.08&nbsp;m, and at 0.05&nbsp;m ActAlign reaches 60.9%, 2.1 points ahead.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CITE ============================== -->
+<section class="sec" id="cite">
+  <div class="wrap">
+    <div class="rail"><div class="inner">
+      <h2>Cite</h2>
+    </div></div>
+    <div class="col">
+      <div class="bib">
+        <button type="button" id="copy-bib">Copy</button>
+<pre id="bib">@article{yang2026actalign,
+  title   = {ActAlign: Action-Aware Representation Alignment for
+             Generalizable Vision-Language-Action Models},
+  author  = {Yang, Yiyuan and Long, Guodong and Yang, Xiangpeng and
+             Liu, Dikai and Lu, Qinghua and Jiang, Jing},
+  journal = {arXiv preprint arXiv:2612.21677},
+  year    = {2026}
+}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ActAlign: Action-Aware Representation Alignment for Generalizable Vision-Language-Action Models</span>
+    <span><a href="https://arxiv.org/abs/2612.21677">Paper on arXiv</a> &nbsp;&middot;&nbsp; <a href="https://github.com/Lydia-yang/ActAlign">Code on GitHub</a> &nbsp;&middot;&nbsp; <a href="#top">Back to top</a></span>
+  </div>
+</footer>
+
+<dialog class="lb" id="lb" aria-label="Enlarged figure">
+  <div class="sheet"><img alt=""></div>
+  <button class="x" type="button">Close</button>
+</dialog>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- hero schematic: Qwen3-VL -> QwenGR00T -> ActAlign ---- */
+  const rep = $('.rep-svg');
+  if (rep) {
+    const btns = $$('.rep-card .seg button'), say = $('.rep-say');
+    const lines = {
+      1: 'Objects are apart. Inside each object, the three actions are mixed.',
+      2: 'Objects are still apart. VLA fine-tuning groups the actions only partly.',
+      3: 'Objects are still apart, and each action now lines up across objects.'
+    };
+    let timer = null;
+    const show = s => {
+      rep.dataset.s = s;
+      btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === String(s))));
+      say.textContent = lines[s];
+    };
+    const hold = { 1: 1900, 2: 2600, 3: 4600 };
+    const step = () => { const n = (Number(rep.dataset.s) % 3) + 1; show(n); timer = setTimeout(step, hold[n]); };
+    btns.forEach(b => b.addEventListener('click', () => { clearTimeout(timer); show(Number(b.dataset.s)); }));
+    if (!calm) { show(1); timer = setTimeout(step, hold[1]); } else { show(3); }
+  }
+
+  /* ---- benchmark tabs ---- */
+  const tabs = $$('#results [role="tab"]');
+  const pick = (t, focus) => {
+    tabs.forEach(b => {
+      const on = b === t;
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+      const p = document.getElementById(b.getAttribute('aria-controls'));
+      if (p) p.hidden = !on;
+    });
+    if (focus) t.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => pick(t));
+    t.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); pick(tabs[(i + 1) % tabs.length], true); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); pick(tabs[(i - 1 + tabs.length) % tabs.length], true); }
+    });
+  });
+
+  /* ---- dumbbell tooltip ---- */
+  const chart = $('#chart-lp');
+  if (chart) {
+    const tip = $('.tip', chart);
+    const show = (row, x, y) => {
+      tip.textContent = '';
+      const tt = document.createElement('div'); tt.className = 'tt'; tt.textContent = row.dataset.name; tip.append(tt);
+      [['ActAlign', row.dataset.ours, '#7cc35a'], ['QwenGR00T', row.dataset.base, '#aab3bc']].forEach(([n, v, c]) => {
+        const r = document.createElement('div'); r.className = 'tr';
+        const k = document.createElement('i'); k.style.color = c;
+        const nm = document.createElement('span'); nm.textContent = n;
+        const b = document.createElement('b'); b.textContent = v;
+        r.append(k, nm, b); tip.append(r);
+      });
+      tip.hidden = false;
+      const cr = chart.getBoundingClientRect();
+      const left = Math.min(Math.max(8, x - cr.left + 14), cr.width - tip.offsetWidth - 8);
+      tip.style.left = left + 'px';
+      tip.style.top = Math.max(8, y - cr.top - tip.offsetHeight - 10) + 'px';
+    };
+    $$('.row', chart).forEach(row => {
+      row.addEventListener('pointermove', e => show(row, e.clientX, e.clientY));
+      row.addEventListener('pointerleave', () => { tip.hidden = true; });
+      row.addEventListener('focus', () => { const r = row.getBoundingClientRect(); show(row, r.left + r.width * 0.55, r.top); });
+      row.addEventListener('blur', () => { tip.hidden = true; });
+    });
+  }
+
+  /* ---- figure lightbox ---- */
+  const lb = $('#lb');
+  if (lb && lb.showModal) {
+    const img = $('img', lb);
+    $$('[data-zoom]').forEach(b => b.addEventListener('click', () => {
+      img.src = b.dataset.zoom;
+      img.alt = b.parentElement.querySelector('img')?.alt || '';
+      lb.showModal();
+    }));
+    lb.addEventListener('click', () => lb.close());
+  } else {
+    $$('[data-zoom]').forEach(b => b.remove());
+  }
+
+  /* ---- copy BibTeX ---- */
+  const cb = $('#copy-bib');
+  if (cb) cb.addEventListener('click', async () => {
+    const text = $('#bib').textContent;
+    try { await navigator.clipboard.writeText(text); cb.textContent = 'Copied'; }
+    catch { const r = document.createRange(); r.selectNodeContents($('#bib')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); cb.textContent = 'Selected, press Ctrl/Cmd+C'; }
+    setTimeout(() => { cb.textContent = 'Copy'; }, 2200);
+  });
+
+  /* ---- real-robot rollouts: setting tabs per robot, synced side-by-side playback ---- */
+  const vids = p => $$('video', p);
+  const pauseAll = p => vids(p).forEach(v => v.pause());
+  const label = p => {
+    const b = $('[data-act="play"]', p);
+    if (!b) return;
+    const vs = vids(p), playing = vs.some(v => !v.paused && !v.ended);
+    b.textContent = playing ? 'Pause all' : (vs.every(v => v.ended) ? 'Replay all' : 'Play all together');
+    b.setAttribute('aria-pressed', String(playing));
+  };
+  $$('.ro-set').forEach(set => {
+    const roTabs = $$('.ro-tabs [role="tab"]', set);
+    const roPick = (t, focus) => {
+      roTabs.forEach(b => {
+        const on = b === t;
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+        const p = document.getElementById(b.getAttribute('aria-controls'));
+        if (p) { p.hidden = !on; if (!on) pauseAll(p); }
+      });
+      if (focus) t.focus();
+    };
+    roTabs.forEach((t, i) => {
+      t.addEventListener('click', () => roPick(t));
+      t.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); roPick(roTabs[(i + 1) % roTabs.length], true); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); roPick(roTabs[(i - 1 + roTabs.length) % roTabs.length], true); }
+      });
+    });
+  });
+  const roPanels = $$('.ro[role="tabpanel"]');
+  roPanels.forEach(p => {
+    const vs = vids(p);
+    vs.forEach(v => ['play', 'pause', 'ended'].forEach(ev => v.addEventListener(ev, () => label(p))));
+    $$('[data-act]', p).forEach(b => b.addEventListener('click', () => {
+      const act = b.dataset.act;
+      if (act === 'play') {
+        const playing = vs.some(v => !v.paused && !v.ended);
+        if (playing) { pauseAll(p); return; }
+        if (vs.every(v => v.ended)) vs.forEach(v => { v.currentTime = 0; });
+        vs.forEach(v => { if (!v.ended) v.play().catch(() => {}); });
+      } else if (act === 'restart') {
+        vs.forEach(v => { v.currentTime = 0; v.play().catch(() => {}); });
+      } else if (act === 'speed') {
+        const r = Number(b.dataset.rate);
+        vs.forEach(v => { v.playbackRate = r; });
+        $$('[data-act="speed"]', p).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      }
+    }));
+  });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) e.target.pause(); }), { threshold: 0 });
+    $$('.ro video').forEach(v => io.observe(v));
+  }
+
+})();
+</script>
+</body>
+</html>
